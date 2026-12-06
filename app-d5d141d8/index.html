@@ -1,0 +1,2584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b1133">
+<meta name="description" content="Seed to Supper. Your frost dates become a real sowing calendar, a square foot bed plan and a week by week task list. Works offline in your browser.">
+<title>Seed to Supper ✦ Garden &amp; Planting Planner</title>
+<style>
+/* ============ palettes ============ */
+:root{
+  --r:16px; --r-sm:10px; --r-lg:24px;
+  --ff:'Trebuchet MS','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --sp:14px;
+  --ok:#3f9c5a; --warn:#c98a1e; --bad:#c2543f;
+  --shadow:0 2px 10px rgba(30,10,40,.07), 0 10px 28px rgba(30,10,40,.06);
+}
+/* Bloom (default, light) */
+[data-theme="bloom-light"]{
+  --bg:#fdf6fb; --bg2:#f6e9f4; --panel:#ffffff; --panel2:#fbf3f9;
+  --ink:#32203a; --ink2:#6b5276; --line:#ecd9e8;
+  --accent:#d42d8a; --accent-ink:#bf277c; --accent2:#8e4bb5; --accent-soft:#fbe4f1; --onaccent:#fff;
+  --leaf:#4f9d6a; --leaf2:#a7d7ae; --soil:#8a6a52; --sky:#eaf4fb;
+}
+/* Bloom dark */
+[data-theme="bloom-dark"]{
+  --bg:#1d1024; --bg2:#271433; --panel:#2a1636; --panel2:#331a40;
+  --ink:#f6e9f6; --ink2:#c7a9cf; --line:#422150;
+  --accent:#ff7ac0; --accent-ink:#ff7ac0; --accent2:#c79bf0; --accent-soft:#3c1c4b; --onaccent:#2a0b2f;
+  --leaf:#6fc98c; --leaf2:#2f6b45; --soil:#6b5240; --sky:#20283a;
+}
+/* Greenhouse light */
+[data-theme="green-light"]{
+  --bg:#f6faf4; --bg2:#eaf3e7; --panel:#ffffff; --panel2:#f3f9f1;
+  --ink:#1f3326; --ink2:#536a59; --line:#d8e7d6;
+  --accent:#2f8257; --accent-ink:#2a754e; --accent2:#7a9c3c; --accent-soft:#e2f1e4; --onaccent:#fff;
+  --leaf:#3f9c5a; --leaf2:#a7d7ae; --soil:#8a6a52; --sky:#e8f4fa;
+}
+/* Greenhouse dark */
+[data-theme="green-dark"]{
+  --bg:#0f1a14; --bg2:#16251c; --panel:#17271d; --panel2:#1d3124;
+  --ink:#e7f4e9; --ink2:#a5c2ad; --line:#2a4433;
+  --accent:#5fcf8c; --accent-ink:#5fcf8c; --accent2:#b9d36a; --accent-soft:#1d3a28; --onaccent:#06220f;
+  --leaf:#6fc98c; --leaf2:#2f6b45; --soil:#6b5240; --sky:#1b2733;
+}
+/* Harvest light */
+[data-theme="harvest-light"]{
+  --bg:#fdf7f1; --bg2:#f7ebdd; --panel:#ffffff; --panel2:#fcf4ea;
+  --ink:#3a2618; --ink2:#75573f; --line:#ecdcc8;
+  --accent:#b45a28; --accent-ink:#a15024; --accent2:#a8872a; --accent-soft:#fbe8d6; --onaccent:#fff;
+  --leaf:#6f9a4e; --leaf2:#c3d9a4; --soil:#8a6a52; --sky:#f0f5f8;
+}
+/* Midnight garden dark */
+[data-theme="midnight-dark"]{
+  --bg:#10132a; --bg2:#171c3a; --panel:#1a1f3e; --panel2:#212748;
+  --ink:#e9ecff; --ink2:#a9b0da; --line:#2d345e;
+  --accent:#8f9dff; --accent-ink:#8f9dff; --accent2:#f08ad0; --accent-soft:#242a52; --onaccent:#0d1030;
+  --leaf:#63c9a0; --leaf2:#2b6a56; --soil:#5d4f44; --sky:#1b2240;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--ff); background:var(--bg); color:var(--ink);
+  line-height:1.55; -webkit-text-size-adjust:100%;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{margin:0 0 .4em; line-height:1.25; font-weight:800; letter-spacing:-.01em; overflow-wrap:anywhere; word-break:break-word}
+.tt,.nm,.sub,.meta,td,th,.task,.crop,.bedhead div,.stat span,.banner,.empty{overflow-wrap:anywhere}
+.pill,.tag{overflow-wrap:anywhere;max-width:100%}
+h1{font-size:1.18rem}
+h2{font-size:1.06rem}
+h3{font-size:.95rem}
+p{margin:0 0 .7em}
+button,input,select,textarea{font:inherit; color:inherit}
+a{color:var(--accent-ink); text-decoration-thickness:1px; text-underline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ============ header ============ */
+header{
+  position:sticky; top:0; z-index:40; background:var(--panel);
+  border-bottom:1px solid var(--line);
+  padding:calc(env(safe-area-inset-top) + 8px) var(--sp) 8px;
+  display:flex; align-items:center; gap:10px;
+}
+.brand{display:flex; align-items:center; gap:9px; min-width:0; flex:1}
+.logo{
+  width:36px;height:36px;border-radius:12px;flex:none; position:relative; overflow:hidden;
+  background:linear-gradient(160deg,var(--accent),var(--accent2));
+  display:grid;place-items:center;
+}
+.logo svg{width:22px;height:22px;display:block}
+.brand-txt{min-width:0}
+.brand-txt b{display:block;font-size:.98rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-txt span{display:block;font-size:.7rem;color:var(--ink2);line-height:1.2}
+.iconbtn{
+  width:40px;height:40px;flex:none;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel2); display:grid;place-items:center;
+  line-height:1;padding:0;cursor:pointer;
+}
+.iconbtn svg{width:19px;height:19px;display:block}
+.iconbtn:active{transform:scale(.95)}
+
+/* ============ layout ============ */
+main{max-width:1180px;margin:0 auto;padding:var(--sp)}
+.view{display:none;animation:fade .25s ease both}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--r);
+  padding:14px; margin:0 0 12px; box-shadow:var(--shadow);
+}
+.card.flat{box-shadow:none}
+.grid{display:grid;gap:12px}
+@media(min-width:760px){ .grid.c2{grid-template-columns:1fr 1fr} .grid.c3{grid-template-columns:repeat(3,1fr)} }
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.tight{gap:6px}
+.spread{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.muted{color:var(--ink2)}
+.small{font-size:.82rem}
+.xs{font-size:.74rem}
+.center{text-align:center}
+
+/* ============ buttons ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid transparent;
+  background:var(--accent);color:var(--onaccent);font-weight:700;cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+.btn:active{transform:translateY(1px)}
+.btn.sec{background:var(--panel2);color:var(--ink);border-color:var(--line);box-shadow:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);box-shadow:none}
+.btn.sm{min-height:36px;padding:7px 13px;font-size:.86rem}
+.btn.wide{width:100%}
+.btn.danger{background:var(--bad);color:#fff}
+.btn svg{width:17px;height:17px;flex:none;display:block}
+
+/* ============ pills / chips ============ */
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  background:var(--accent-soft);color:var(--ink);font-size:.76rem;font-weight:700;
+  border:1px solid var(--line);
+}
+.pill.ok{background:rgba(63,156,90,.18);border-color:rgba(63,156,90,.38)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.pill.warn{background:rgba(201,138,30,.2);border-color:rgba(201,138,30,.4)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);border-color:color-mix(in srgb,var(--warn) 38%,transparent)}
+.pill.bad{background:rgba(194,84,63,.18);border-color:rgba(194,84,63,.38)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:.72rem;color:var(--ink2)}
+button.pill{min-height:34px;padding:7px 13px;cursor:pointer;font-family:inherit;text-align:left}
+button.pill:active{transform:scale(.97)}
+
+/* ============ fields ============ */
+label.fl{display:block;font-size:.8rem;font-weight:700;color:var(--ink2);margin:0 0 5px}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;min-height:44px;padding:10px 12px;border-radius:var(--r-sm);
+  border:1px solid var(--line);background:var(--panel2);
+}
+textarea{min-height:76px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px
+}
+.field{margin:0 0 12px}
+.seg{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{flex:1;min-height:36px;border:0;background:transparent;border-radius:999px;font-weight:700;font-size:.84rem;cursor:pointer;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--onaccent)}
+
+/* ============ tab bar ============ */
+nav.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--panel);
+  border-top:1px solid var(--line);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  display:flex;
+}
+nav.tabs button{
+  flex:1;min-width:0;border:0;background:transparent;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px 2px;border-radius:12px;color:var(--ink2);font-size:.64rem;font-weight:700;
+  line-height:1;
+}
+nav.tabs button svg{width:21px;height:21px;display:block}
+nav.tabs button[aria-selected=true]{color:var(--accent-ink);background:var(--accent-soft)}
+nav.tabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(min-width:900px){
+  body{padding-bottom:104px}
+  nav.tabs{left:50%;right:auto;transform:translateX(-50%);bottom:18px;width:auto;
+    border:1px solid var(--line);border-radius:999px;gap:4px;padding:6px;
+    box-shadow:0 6px 24px rgba(30,10,40,.14)}
+  nav.tabs button{flex:0 0 auto;flex-direction:row;gap:8px;padding:10px 18px;font-size:.84rem;border-radius:999px}
+  nav.tabs button svg{width:18px;height:18px}
+}
+
+/* ============ growth art ============ */
+.sprout{position:relative;width:100%;height:100%}
+@keyframes grow-in{from{transform:scaleY(.2) translateY(6px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes drift{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(14px,-8px) rotate(8deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.plantart{transform-origin:50% 100%;animation:grow-in .5s cubic-bezier(.22,1.3,.36,1) both}
+.plantart .stemgroup{transform-origin:50% 100%;animation:sway 5.5s ease-in-out infinite}
+.bee{position:absolute;animation:drift 7s ease-in-out infinite;pointer-events:none}
+
+/* ============ hero / season strip ============ */
+.hero{
+  position:relative;overflow:hidden;border-radius:var(--r-lg);padding:16px;
+  background:linear-gradient(170deg,var(--accent-soft),var(--panel) 70%);
+  border:1px solid var(--line);margin:0 0 12px;
+}
+.hero h2{font-size:1.25rem;margin-bottom:2px}
+.hero .heroart{position:absolute;right:-8px;bottom:-10px;width:128px;height:128px;opacity:.9;pointer-events:none}
+@media(max-width:420px){ .hero .heroart{width:96px;height:96px;opacity:.55} }
+
+.seasonbar{position:relative;height:46px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--panel2);margin:10px 0 6px}
+.seasonbar .frostzone{position:absolute;top:0;bottom:0;background:var(--sky);opacity:.55}
+.seasonbar .frostzone{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--sky) 80%,transparent),color-mix(in srgb,var(--sky) 80%,transparent) 6px,transparent 6px,transparent 12px);opacity:1}
+.seasonbar .growzone{position:absolute;top:0;bottom:0;background:var(--leaf2);opacity:.6}
+.seasonbar .growzone{background:linear-gradient(180deg,color-mix(in srgb,var(--leaf) 28%,transparent),color-mix(in srgb,var(--leaf) 12%,transparent));opacity:1}
+.seasonbar .today{position:absolute;top:0;bottom:0;width:2px;background:var(--accent)}
+.seasonbar .today:after{content:"";position:absolute;top:-3px;left:-3px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.seasonbar .lbl{position:absolute;bottom:3px;font-size:.62rem;color:var(--ink2);transform:translateX(-50%);white-space:nowrap}
+.seasonbar .mk{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+
+/* ============ task rows ============ */
+.task{
+  display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:var(--r-sm);
+  border:1px solid var(--line);background:var(--panel2);margin:0 0 8px;
+  animation:rise .3s ease both;
+}
+.task .cbwrap{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0;cursor:pointer}
+.task input[type=checkbox]{
+  appearance:none;-webkit-appearance:none;width:32px;height:32px;flex:none;margin:0;
+  border:2px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;
+  display:grid;place-items:center;line-height:1;padding:0;position:relative;
+}
+.task input[type=checkbox]:checked{background:var(--leaf);border-color:var(--leaf)}
+.task input[type=checkbox]:checked:after{
+  content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;
+  transform:rotate(45deg) translate(-1px,-1px);
+}
+.task.done{opacity:.55}
+.task.done .tt{text-decoration:line-through}
+.tt{font-weight:700;font-size:.92rem;display:block}
+.task .meta{display:block;font-size:.76rem;color:var(--ink2)}
+.task .killbtn{width:34px;height:34px;flex:none;border-radius:9px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;line-height:1;padding:0;cursor:pointer}
+.task .killbtn svg{width:13px;height:13px;display:block}
+
+/* ============ crop cards ============ */
+.croplist{display:grid;gap:10px}
+@media(min-width:620px){.croplist{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.croplist{grid-template-columns:repeat(3,1fr)}}
+.crop{
+  border:1px solid var(--line);border-radius:var(--r);background:var(--panel2);
+  padding:12px;display:flex;gap:11px;align-items:flex-start;text-align:left;
+  cursor:pointer;width:100%;
+}
+.crop:active{transform:scale(.995)}
+.crop .ic{width:42px;height:42px;flex:none;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:21px;line-height:1;padding:0}
+.crop .nm{font-weight:800;font-size:.94rem;display:block}
+.crop .sub{font-size:.76rem;color:var(--ink2);display:block}
+.crop.added{border-color:var(--accent);background:var(--accent-soft)}
+
+/* timeline bars */
+.tlrow{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.tlrow:last-child{border-bottom:0}
+.tlname{font-size:.82rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tltrack{position:relative;height:22px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.tlseg{position:absolute;top:0;bottom:0;border-radius:6px}
+.tlseg.indoor{background:var(--accent2);opacity:.5}
+.tlseg.indoor{background:color-mix(in srgb,var(--accent2) 45%,transparent);opacity:1}
+.tlseg.ground{background:var(--leaf);opacity:.6}
+.tlseg.ground{background:color-mix(in srgb,var(--leaf) 55%,transparent);opacity:1}
+.tlseg.pick{background:var(--warn);opacity:.65}
+.tlseg.pick{background:color-mix(in srgb,var(--warn) 60%,transparent);opacity:1}
+.tlnow{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--accent);z-index:2}
+.tlscale{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:end;margin-bottom:2px}
+.tlscale .sc{position:relative;height:15px}
+.tlscale .sc span{position:absolute;bottom:0;transform:translateX(-50%);font-size:.6rem;color:var(--ink2);white-space:nowrap}
+.tlscale .sc i{position:absolute;bottom:0;width:1px;height:5px;background:var(--line)}
+@media(max-width:420px){ .tlrow,.tlscale{grid-template-columns:86px 1fr;gap:7px} }
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.74rem;color:var(--ink2);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.legend i.lg-indoor{background:var(--accent2);opacity:.5}
+.legend i.lg-indoor{background:color-mix(in srgb,var(--accent2) 45%,transparent);opacity:1}
+.legend i.lg-ground{background:var(--leaf);opacity:.6}
+.legend i.lg-ground{background:color-mix(in srgb,var(--leaf) 55%,transparent);opacity:1}
+.legend i.lg-pick{background:var(--warn);opacity:.65}
+.legend i.lg-pick{background:color-mix(in srgb,var(--warn) 60%,transparent);opacity:1}
+
+/* ============ beds ============ */
+.bedwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.bed{
+  display:grid;gap:4px;background:var(--soil);padding:7px;border-radius:12px;
+  background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.07) 1px,transparent 1px),radial-gradient(circle at 70% 65%,rgba(0,0,0,.09) 1px,transparent 1px);
+  background-size:9px 9px,11px 11px;
+}
+.sq{
+  position:relative;aspect-ratio:1;min-width:46px;border-radius:8px;
+  background:var(--soil);
+  border:1px dashed rgba(255,255,255,.22);
+  display:grid;place-items:center;cursor:pointer;line-height:1;padding:0;
+  overflow:hidden;
+}
+.sq.filled{border-style:solid;border-color:rgba(255,255,255,.3)}
+.sq .em{font-size:19px;line-height:1}
+.sq .cnt{position:absolute;right:2px;bottom:1px;font-size:.56rem;color:#fff;background:rgba(0,0,0,.42);border-radius:5px;padding:0 3px}
+.sq .ring{position:absolute;inset:auto 0 0 0;height:3px;background:var(--leaf)}
+.sq.warnmate:after{content:"";position:absolute;top:2px;left:2px;width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 1.5px rgba(0,0,0,.25)}
+.bedhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+.cardhead>div:first-child{flex:1 1 auto;min-width:0}
+.cardhead>button{flex:0 0 auto}
+.banner .btn{vertical-align:middle}
+
+/* ============ modal ============ */
+.scrim{position:fixed;inset:0;background:rgba(20,8,26,.5);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);z-index:60;display:none}
+.scrim.on{display:block}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--panel);
+  border-radius:var(--r-lg) var(--r-lg) 0 0;border-top:1px solid var(--line);
+  max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+  transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.9,.25,1),opacity .2s,visibility .26s;
+  visibility:hidden;pointer-events:none;
+}
+.sheet.on{transform:none;visibility:visible;pointer-events:auto}
+@media(min-width:680px){
+  .sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-46%) scale(.97);
+    width:min(620px,94vw);border-radius:var(--r-lg);border:1px solid var(--line);max-height:86vh;opacity:0}
+  .sheet.on{transform:translate(-50%,-50%);opacity:1}
+}
+.sheet h3{font-size:1.06rem}
+.sheethead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.actionbar{
+  position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);
+  margin:16px -16px 0;padding:12px 16px;display:flex;gap:8px;
+}
+.actionbar .btn{flex:1}
+
+/* ============ misc ============ */
+.banner{border-radius:var(--r-sm);padding:11px 12px;font-size:.84rem;margin:0 0 12px;border:1px solid}
+.banner.warn{background:rgba(201,138,30,.14);border-color:rgba(201,138,30,.42)}
+.banner.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.banner.info{background:var(--accent-soft);border-color:var(--line)}
+.empty{text-align:center;padding:26px 14px;color:var(--ink2)}
+.empty .big{font-size:38px;line-height:1;display:block;margin-bottom:8px}
+.stat{text-align:center;padding:12px 8px;border-radius:var(--r);background:var(--panel2);border:1px solid var(--line)}
+.stat b{display:block;font-size:1.32rem;line-height:1.1}
+.stat span{font-size:.72rem;color:var(--ink2)}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+table.simple{width:100%;border-collapse:collapse;font-size:.84rem}
+table.simple th,table.simple td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+table.simple th{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+footer{padding:22px var(--sp) 10px;text-align:center;color:var(--ink2);font-size:.8rem}
+footer .shop{font-weight:800;color:var(--ink)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:80;display:none}
+#toast{
+  position:fixed;left:50%;transform:translateX(-50%) translateY(20px);
+  bottom:calc(92px + env(safe-area-inset-bottom));z-index:90;
+  background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;
+  font-size:.86rem;font-weight:700;opacity:0;transition:.25s;pointer-events:none;max-width:86vw;text-align:center;
+}
+#toast.on{opacity:1;transform:translateX(-50%)}
+
+/* ============ print ============ */
+.printonly{display:none}
+@media print{
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  header,nav.tabs,#toast,.noprint,footer{display:none !important}
+  body{padding:0;background:#fff;color:#000}
+  main{max-width:none;padding:0}
+  .view{display:none !important}
+  .printonly{display:block}
+  .card{box-shadow:none;border-color:#bbb;break-inside:avoid}
+  .pagebreak{break-before:page}
+  .labelgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .lbl2{border:1.5px dashed #888;border-radius:10px;padding:10px;break-inside:avoid}
+  .lbl2 b{font-size:15pt;display:block}
+  table.simple th,table.simple td{border-bottom:1px solid #ccc}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Seed to Supper">
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21v-7"/><path d="M12 14c0-3.3 2.4-6 5.5-6 0 3.3-2.4 6-5.5 6z"/>
+        <path d="M12 14c0-3.3-2.4-6-5.5-6 0 3.3 2.4 6 5.5 6z"/>
+      </svg>
+    </div>
+    <div class="brand-txt">
+      <b>Seed to Supper</b>
+      <span id="hdrsub">Garden and planting planner</span>
+    </div>
+  </div>
+  <button class="iconbtn" id="btnTheme" title="Change look" aria-label="Change look">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.2 0 1.9-.8 1.9-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.1 0-.9.8-1.6 1.7-1.6h1.3a4.6 4.6 0 0 0 4.6-4.6c0-4-3.8-7.4-8.5-7.4z"/><circle cx="7.6" cy="11.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="15" cy="8" r="1.15" fill="currentColor" stroke="none"/></svg>
+  </button>
+  <button class="iconbtn" id="btnSettings" title="Settings and backup" aria-label="Settings and backup">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="12" r="2.9"/><path d="M19.3 14.2a1.5 1.5 0 0 0 .3 1.65l.05.05a1.8 1.8 0 1 1-2.55 2.55l-.05-.05a1.5 1.5 0 0 0-1.65-.3 1.5 1.5 0 0 0-.9 1.37v.13a1.8 1.8 0 1 1-3.6 0v-.07a1.5 1.5 0 0 0-.98-1.37 1.5 1.5 0 0 0-1.65.3l-.05.05a1.8 1.8 0 1 1-2.55-2.55l.05-.05a1.5 1.5 0 0 0 .3-1.65 1.5 1.5 0 0 0-1.37-.9h-.13a1.8 1.8 0 1 1 0-3.6h.07a1.5 1.5 0 0 0 1.37-.98 1.5 1.5 0 0 0-.3-1.65l-.05-.05A1.8 1.8 0 1 1 8.2 3.1l.05.05a1.5 1.5 0 0 0 1.65.3h.07a1.5 1.5 0 0 0 .9-1.37v-.13a1.8 1.8 0 1 1 3.6 0v.07a1.5 1.5 0 0 0 .9 1.37 1.5 1.5 0 0 0 1.65-.3l.05-.05a1.8 1.8 0 1 1 2.55 2.55l-.05.05a1.5 1.5 0 0 0-.3 1.65v.07a1.5 1.5 0 0 0 1.37.9h.13a1.8 1.8 0 1 1 0 3.6h-.07a1.5 1.5 0 0 0-1.37.9z"/></svg>
+  </button>
+</header>
+
+<main>
+
+<!-- ============== SETUP ============== -->
+<section class="view" id="v-setup" aria-labelledby="setuph">
+  <div class="hero">
+    <h2 id="setuph">Two dates, and your whole year is planned</h2>
+    <p class="small muted" style="max-width:40ch">Your garden runs on your own frost dates, not on someone else's calendar. Tell me yours and every sowing, planting and harvest date is worked out from them.</p>
+    <svg class="heroart" viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M18 108h84" stroke="var(--soil)" stroke-width="7" stroke-linecap="round"/>
+      <g class="plantart"><g class="stemgroup">
+      <path d="M60 104V62" stroke="var(--leaf)" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M60 78c0-11 8-19 19-19 0 11-8 19-19 19z" fill="var(--leaf2)"/>
+      <path d="M60 68c0-11-8-19-19-19 0 11 8 19 19 19z" fill="var(--leaf)"/>
+      <circle cx="60" cy="54" r="11" fill="var(--accent)"/>
+      <circle cx="60" cy="54" r="4.4" fill="var(--panel)"/>
+      </g></g>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h3>Where do you garden?</h3>
+    <p class="small muted">Pick the closest region and I will fill in typical frost dates. You can change them on the next step, and your own local dates always beat an average.</p>
+    <div class="field">
+      <label class="fl" for="regionSel">Region</label>
+      <select id="regionSel"></select>
+    </div>
+    <div class="grid c2">
+      <div class="field">
+        <label class="fl" for="lastFrost">Last spring frost</label>
+        <input type="date" id="lastFrost">
+        <div class="xs muted" style="margin-top:4px">The last night frost is expected in spring</div>
+      </div>
+      <div class="field">
+        <label class="fl" for="firstFrost">First autumn frost</label>
+        <input type="date" id="firstFrost">
+        <div class="xs muted" style="margin-top:4px">The first night frost is expected in autumn</div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="fl">Measurements</label>
+      <div class="seg" id="unitSeg" role="group" aria-label="Measurements">
+        <button type="button" data-u="imp" aria-pressed="true">Feet and inches</button>
+        <button type="button" data-u="met" aria-pressed="false">Metres and cm</button>
+      </div>
+    </div>
+    <div id="setupMsg"></div>
+    <button class="btn wide" id="btnFinishSetup">Build my garden year</button>
+    <p class="xs muted center" style="margin:10px 0 0">Nothing is sent anywhere. Everything stays in this browser on this device.</p>
+  </div>
+</section>
+
+<!-- ============== THIS WEEK ============== -->
+<section class="view" id="v-now" aria-labelledby="nowh">
+  <div class="hero">
+    <div class="spread" style="align-items:flex-start">
+      <div style="min-width:0">
+        <h2 id="nowh">This week in the garden</h2>
+        <p class="small muted" id="nowDate" style="margin:0"></p>
+      </div>
+      <span class="pill" id="seasonPill"></span>
+    </div>
+    <div class="seasonbar" id="seasonBar" aria-hidden="true"></div>
+    <div class="row tight xs muted" id="frostNote"></div>
+  </div>
+
+  <div id="storeWarn"></div>
+
+  <div class="card">
+    <div class="spread" style="margin-bottom:10px">
+      <h3 style="margin:0">Do these now</h3>
+      <span class="tag" id="dueCount"></span>
+    </div>
+    <div id="tasksDue"></div>
+  </div>
+
+  <div class="card" id="sowNowCard">
+    <div class="spread" style="margin-bottom:8px">
+      <h3 style="margin:0">Still time to sow</h3>
+      <span class="tag" id="sowNowCount"></span>
+    </div>
+    <p class="small muted" id="sowNowLead" style="margin:0 0 8px"></p>
+    <div id="sowNowList"></div>
+  </div>
+
+  <div class="card">
+    <h3>Coming up next</h3>
+    <div id="tasksSoon"></div>
+  </div>
+
+  <div class="card">
+    <h3>Ready to pick</h3>
+    <div id="readyList"></div>
+  </div>
+</section>
+
+<!-- ============== PLAN ============== -->
+<section class="view" id="v-plan" aria-labelledby="planh">
+  <div class="spread" style="margin-bottom:10px">
+    <h2 id="planh" style="margin:0">My planting plan</h2>
+    <div class="row tight">
+    <button class="btn sm sec" id="btnStarter">Ready made plans</button>
+    <button class="btn sm" id="btnAddCrop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add a crop</button>
+    </div>
+  </div>
+
+  <div class="card" id="planEmptyCard" style="display:none">
+    <div class="empty"><span class="big">🌱</span>
+      <b>Your plan is empty</b>
+      <p class="small">Start from a ready made plan, or pick your own crops. Either way I work out when to sow, plant out and harvest each one.</p>
+      <button class="btn" id="btnStarter2">Start from a ready made plan</button>
+      <div style="margin-top:8px"><button class="btn sec" id="btnAddCrop2">Pick my own crops</button></div>
+    </div>
+  </div>
+
+  <div class="card" id="timelineCard">
+    <div class="spread" style="margin-bottom:6px">
+      <h3 style="margin:0">Your season at a glance</h3>
+      <span class="tag" id="planCount"></span>
+    </div>
+    <div id="timeline"></div>
+    <div class="legend">
+      <span><i class="lg-indoor"></i>Start indoors</span>
+      <span><i class="lg-ground"></i>In the ground</span>
+      <span><i class="lg-pick"></i>Harvest window</span>
+    </div>
+  </div>
+
+  <div id="planList"></div>
+</section>
+
+<!-- ============== BEDS ============== -->
+<section class="view" id="v-beds" aria-labelledby="bedsh">
+  <div class="spread" style="margin-bottom:10px">
+    <h2 id="bedsh" style="margin:0">Beds and spacing</h2>
+    <button class="btn sm sec" id="btnAddBed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New bed</button>
+  </div>
+  <div class="banner info small" id="bedHint">Tap a square to plant it. I will tell you how many plants fit in that square and warn you if two neighbours do not get on.</div>
+  <div id="bedsWrap"></div>
+</section>
+
+<!-- ============== HARVEST ============== -->
+<section class="view" id="v-harvest" aria-labelledby="harvh">
+  <h2 id="harvh">Harvest log</h2>
+  <div class="card">
+    <div class="statrow">
+      <div class="stat"><b id="hStatWeight">0</b><span id="hStatWeightL">lb picked</span></div>
+      <div class="stat"><b id="hStatValue">0</b><span>value picked</span></div>
+      <div class="stat"><b id="hStatCrops">0</b><span>crops picked</span></div>
+    </div>
+    <p class="xs muted" style="margin:10px 0 0" id="valueNote"></p>
+  </div>
+  <div class="card">
+    <div class="spread" style="margin-bottom:8px">
+      <h3 style="margin:0">What you picked</h3>
+      <button class="btn sm" id="btnAddHarvest">Log a harvest</button>
+    </div>
+    <div id="harvestList"></div>
+  </div>
+  <div class="card">
+    <h3>Best performers</h3>
+    <p class="small muted">Worked out from what you logged, so next year you can grow more of what actually fed you.</p>
+    <div id="harvestRank"></div>
+  </div>
+</section>
+
+<!-- ============== SEEDS ============== -->
+<section class="view" id="v-seeds" aria-labelledby="seedh">
+  <div class="spread" style="margin-bottom:10px">
+    <h2 id="seedh" style="margin:0">Seed box</h2>
+    <button class="btn sm sec" id="btnAddSeed">Add seeds</button>
+  </div>
+  <div class="card flat">
+    <p class="small muted" style="margin:0">Seeds do not last forever. Put the year on the packet and I will flag the ones worth testing before you rely on them. Typical viability comes from the seed type.</p>
+  </div>
+  <div id="seedList"></div>
+
+  <div class="card">
+    <h3>Shopping list</h3>
+    <p class="small muted">Crops in your plan that are not in your seed box yet.</p>
+    <div id="seedShop"></div>
+  </div>
+</section>
+
+<!-- ============== PRINT ============== -->
+<section class="view" id="v-print" aria-labelledby="printh">
+  <h2 id="printh">Print and share</h2>
+  <div class="card">
+    <h3>Sowing calendar</h3>
+    <p class="small muted">Every date in your plan, month by month, on paper for the shed wall.</p>
+    <button class="btn wide" data-print="cal">Print the sowing calendar</button>
+  </div>
+  <div class="card">
+    <h3>Plant labels</h3>
+    <p class="small muted">Cut out labels with the crop, the variety and the date you sowed it.</p>
+    <button class="btn wide sec" data-print="labels">Print plant labels</button>
+  </div>
+  <div class="card">
+    <h3>Bed maps</h3>
+    <p class="small muted">Your beds as a square by square map you can carry outside.</p>
+    <button class="btn wide sec" data-print="beds">Print bed maps</button>
+  </div>
+  <div class="card">
+    <h3>Garden reminders in your calendar</h3>
+    <p class="small muted">Download your sowing and planting dates as a calendar file, then open it once to add them to Apple Calendar, Google Calendar or Outlook. Your phone handles the reminders from then on.</p>
+    <button class="btn wide sec" id="btnIcs">Download calendar file</button>
+  </div>
+  <div class="card">
+    <h3>Keep a copy of everything</h3>
+    <p class="small muted">Your garden lives in this browser. Save a backup file now and again so a cleared browser or a new phone cannot cost you your records.</p>
+    <div class="row">
+      <button class="btn sec" id="btnExport2">Save backup file</button>
+      <button class="btn ghost" id="btnImport2">Restore from backup</button>
+    </div>
+  </div>
+</section>
+
+<!-- print output containers -->
+<div class="printonly" id="printOut"></div>
+
+</main>
+
+<footer class="noprint">
+  <div>Made for gardeners by <span class="shop">DreamsToDone</span></div>
+  <div style="margin-top:3px"><a href="https://dreamstodone.etsy.com" target="_blank" rel="noopener">dreamstodone.etsy.com</a></div>
+  <div class="xs" style="margin-top:8px">Your data stays on this device. Frost dates and crop timings are typical guides, so trust your own local conditions first.</div>
+</footer>
+
+<nav class="tabs noprint" role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="now" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 3v3M16 3v3M3.5 10h17"/></svg><span>This week</span></button>
+  <button role="tab" data-tab="plan" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-6"/><path d="M12 15c0-3.6 2.6-6.5 6-6.5 0 3.6-2.6 6.5-6 6.5z"/><path d="M12 15c0-3.6-2.6-6.5-6-6.5 0 3.6 2.6 6.5 6 6.5z"/><path d="M12 8.5V3.5"/></svg><span>Plan</span></button>
+  <button role="tab" data-tab="beds" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M9 5.5v13M15 5.5v13M3.5 12h17"/></svg><span>Beds</span></button>
+  <button role="tab" data-tab="harvest" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14l-1.3 8.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z"/><path d="M9 11c0-4 1.4-7 3-7s3 3 3 7"/></svg><span>Harvest</span></button>
+  <button role="tab" data-tab="seeds" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 16.5c-2.5-2.5-2-7 1.5-10.5S17.5 3 20 5.5c0 0 .5 4.5-3 8s-7 5.5-9.5 3z"/><path d="M4 20c2-2 4.5-4.5 7-7"/></svg><span>Seeds</span></button>
+  <button role="tab" data-tab="print" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5"/><rect x="4.5" y="9" width="15" height="7" rx="2"/><path d="M7 16h10v4H7z"/></svg><span>Print</span></button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- ============== SHEETS ============== -->
+<div class="sheet" id="sheetCrop" role="dialog" aria-modal="true" aria-labelledby="scTitle">
+  <div class="sheethead">
+    <div><h3 id="scTitle">Add a crop</h3><p class="small muted" style="margin:0">Dates are worked out from your frost dates.</p></div>
+    <button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="field"><input type="text" id="cropSearch" placeholder="Search tomatoes, kale, carrots..." autocomplete="off"></div>
+  <div class="row tight" id="cropFilters" style="margin-bottom:10px"></div>
+  <button class="btn sec wide" id="btnCustomCrop" style="margin-bottom:12px">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    Add a crop that is not on the list</button>
+  <div class="croplist" id="cropPicker"></div>
+</div>
+
+<div class="sheet" id="sheetCropDetail" role="dialog" aria-modal="true" aria-labelledby="cdTitle">
+  <div class="sheethead">
+    <div><h3 id="cdTitle">Crop</h3><p class="small muted" id="cdSub" style="margin:0"></p></div>
+    <button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="cdBody"></div>
+  <div class="actionbar">
+    <button class="btn sec" data-close>Close</button>
+    <button class="btn" id="cdAdd">Add to my plan</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheetPlant" role="dialog" aria-modal="true" aria-labelledby="spTitle">
+  <div class="sheethead">
+    <div><h3 id="spTitle">Plant this square</h3><p class="small muted" id="spSub" style="margin:0"></p></div>
+    <button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="spBody"></div>
+</div>
+
+<div class="sheet" id="sheetHarvest" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="sheethead">
+    <div><h3 id="shTitle">Log a harvest</h3><p class="small muted" style="margin:0">Weigh it or count it, whichever is easier.</p></div>
+    <button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="field"><label class="fl" for="hCrop">Crop</label><select id="hCrop"></select></div>
+  <div class="grid c2">
+    <div class="field"><label class="fl" for="hAmt">Amount</label><input type="number" id="hAmt" min="0" step="0.1" inputmode="decimal" placeholder="1.5"></div>
+    <div class="field"><label class="fl" for="hUnit">Unit</label><select id="hUnit"></select></div>
+  </div>
+  <div class="field"><label class="fl" for="hDate">Date</label><input type="date" id="hDate"></div>
+  <div class="field" id="hPriceWrap"><label class="fl" for="hPrice" id="hPriceLbl">Shop price per lb</label><input type="number" id="hPrice" min="0" step="0.01" inputmode="decimal">
+    <div class="xs muted" style="margin-top:4px">Only used to add up what your garden saved you. Change it to the price you would really pay.</div></div>
+  <div class="field"><label class="fl" for="hNote">Note (optional)</label><input type="text" id="hNote" placeholder="First proper pick of the year"></div>
+  <div class="actionbar">
+    <button class="btn sec" data-close>Cancel</button>
+    <button class="btn" id="hSave">Save harvest</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheetSeed" role="dialog" aria-modal="true" aria-labelledby="ssTitle">
+  <div class="sheethead">
+    <div><h3 id="ssTitle">Add seeds</h3><p class="small muted" style="margin:0">From the packet, so you know what you already own.</p></div>
+    <button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="field"><label class="fl" for="sdCrop">Crop</label><select id="sdCrop"></select></div>
+  <div class="field"><label class="fl" for="sdVar">Variety on the packet</label><input type="text" id="sdVar" placeholder="Gardener's Delight"></div>
+  <div class="grid c2">
+    <div class="field"><label class="fl" for="sdYear">Packed for year</label><input type="number" id="sdYear" min="2000" max="2100" step="1" inputmode="numeric"></div>
+    <div class="field"><label class="fl" for="sdQty">Packets</label><input type="number" id="sdQty" min="1" step="1" inputmode="numeric" value="1"></div>
+  </div>
+  <div class="actionbar">
+    <button class="btn sec" data-close>Cancel</button>
+    <button class="btn" id="sdSave">Save seeds</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheetStarter" role="dialog" aria-modal="true" aria-labelledby="stpTitle">
+  <div class="sheethead">
+    <div><h3 id="stpTitle">Ready made plans</h3><p class="small muted" style="margin:0">Pick one and I fill in the crops, the bed and the dates. Change anything afterwards.</p></div>
+    <button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="starterList"></div>
+</div>
+
+<div class="sheet" id="sheetCustom" role="dialog" aria-modal="true" aria-labelledby="cuTitle">
+  <div class="sheethead">
+    <div><h3 id="cuTitle">Add your own crop</h3><p class="small muted" style="margin:0">Fill in what you know. Anything you leave alone keeps a sensible default, and you can change it later.</p></div>
+    <button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <div class="field"><label class="fl" for="cuName">What do you call it</label><input type="text" id="cuName" placeholder="Okra, tomatillo, yacon, rainbow chard..."></div>
+
+  <div class="field">
+    <label class="fl">Pick an icon</label>
+    <div class="row tight" id="cuEmoji"></div>
+  </div>
+
+  <div class="grid c2">
+    <div class="field"><label class="fl" for="cuFam">Plant family</label><select id="cuFam"></select>
+      <div class="xs muted" style="margin-top:4px">Used to warn you when the same family goes back in the same square too soon. Pick Other if you are not sure.</div></div>
+    <div class="field"><label class="fl" for="cuCat">Group it with</label><select id="cuCat"></select></div>
+  </div>
+
+  <div class="field">
+    <label class="fl">How do you grow it</label>
+    <div class="seg" id="cuMethod" role="group" aria-label="How do you grow it">
+      <button type="button" data-m="indoor" aria-pressed="true">Start indoors</button>
+      <button type="button" data-m="direct" aria-pressed="false">Sow outside</button>
+      <button type="button" data-m="per" aria-pressed="false">Plant once</button>
+    </div>
+  </div>
+
+  <div id="cuIndoorFields">
+    <div class="grid c2">
+      <div class="field"><label class="fl" for="cuSi">Weeks indoors before the last frost</label><input type="number" id="cuSi" min="0" max="20" step="1" inputmode="numeric" value="6"></div>
+      <div class="field"><label class="fl" for="cuTp">Plant outside, weeks after the last frost</label><input type="number" id="cuTp" min="-12" max="12" step="1" inputmode="numeric" value="1">
+        <div class="xs muted" style="margin-top:4px">Use a minus number for weeks before the frost date, for example -3.</div></div>
+    </div>
+  </div>
+
+  <div id="cuDirectFields" style="display:none">
+    <div class="field"><label class="fl" for="cuDs">Sow outside, weeks after the last frost</label><input type="number" id="cuDs" min="-12" max="12" step="1" inputmode="numeric" value="0">
+      <div class="xs muted" style="margin-top:4px">Use a minus number for weeks before the frost date, for example -4 for an early hardy sowing.</div></div>
+  </div>
+
+  <div id="cuPerFields" style="display:none">
+    <div class="field"><label class="fl" for="cuPerTp">Plant it, weeks after the last frost</label><input type="number" id="cuPerTp" min="-12" max="12" step="1" inputmode="numeric" value="-2"></div>
+  </div>
+
+  <div class="grid c2" id="cuGrowFields">
+    <div class="field"><label class="fl" for="cuDtm">Days from going in the ground to the first pick</label><input type="number" id="cuDtm" min="0" max="400" step="1" inputmode="numeric" value="60"></div>
+    <div class="field"><label class="fl" for="cuWin">Picking lasts about this many days</label><input type="number" id="cuWin" min="1" max="365" step="1" inputmode="numeric" value="30"></div>
+  </div>
+
+  <div class="grid c2">
+    <div class="field"><label class="fl" for="cuPer">Plants in one square</label><input type="number" id="cuPer" min="1" max="36" step="1" inputmode="numeric" value="1"></div>
+    <div class="field"><label class="fl" for="cuHardy">Frost tolerance</label><select id="cuHardy">
+      <option value="tender">Tender, frost kills it</option>
+      <option value="half">Takes a light frost</option>
+      <option value="hardy">Hardy, shrugs off frost</option>
+    </select></div>
+  </div>
+
+  <div class="grid c2">
+    <div class="field"><label class="fl" for="cuSucc">Sow again every (days)</label><input type="number" id="cuSucc" min="0" max="120" step="1" inputmode="numeric" value="0">
+      <div class="xs muted" style="margin-top:4px">Leave at 0 for a crop you sow once.</div></div>
+    <div class="field"><label class="fl" for="cuVia">Seed stays good for (years)</label><input type="number" id="cuVia" min="0" max="12" step="1" inputmode="numeric" value="3"></div>
+  </div>
+
+  <div class="field"><label class="fl" for="cuTip">Your own note (optional)</label><input type="text" id="cuTip" placeholder="Needs a windy spot, netting from June..."></div>
+
+  <div id="cuPreview" class="banner info small"></div>
+  <div id="cuMsg"></div>
+
+  <div class="actionbar">
+    <button class="btn sec" id="cuDelete" style="display:none">Delete</button>
+    <button class="btn sec" data-close>Cancel</button>
+    <button class="btn" id="cuSave">Save crop</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheetDates" role="dialog" aria-modal="true" aria-labelledby="sdtTitle">
+  <div class="sheethead">
+    <div><h3 id="sdtTitle">Set your own dates</h3><p class="small muted" id="sdtSub" style="margin:0"></p></div>
+    <button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <p class="small muted">These are the dates worked out from your frost dates. Change any of them and your date is used everywhere instead, including the jobs list, the calendar file and anything you print. A date you set stays put even if you change your frost dates later.</p>
+  <div id="sdtBody"></div>
+  <div class="actionbar">
+    <button class="btn sec" id="sdtReset">Reset dates</button>
+    <button class="btn" id="sdtSave">Save my dates</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheetBed" role="dialog" aria-modal="true" aria-labelledby="sbTitle">
+  <div class="sheethead">
+    <div><h3 id="sbTitle">New bed</h3><p class="small muted" id="sbSub" style="margin:0">Give it a name and a size in squares.</p></div>
+    <button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="field"><label class="fl" for="bdName">Bed name</label><input type="text" id="bdName" placeholder="Back bed"></div>
+  <div class="grid c2">
+    <div class="field"><label class="fl" for="bdW">Squares across</label><input type="number" id="bdW" min="1" max="12" step="1" inputmode="numeric" value="4"></div>
+    <div class="field"><label class="fl" for="bdH">Squares down</label><input type="number" id="bdH" min="1" max="12" step="1" inputmode="numeric" value="4"></div>
+  </div>
+  <p class="xs muted" id="bdSizeNote"></p>
+  <div class="actionbar">
+    <button class="btn sec" data-close>Cancel</button>
+    <button class="btn" id="bdSave">Save bed</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheetTheme" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+  <div class="sheethead">
+    <div><h3 id="stTitle">Choose your look</h3><p class="small muted" style="margin:0">Five looks, light and dark.</p></div>
+    <button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="croplist" id="themeList"></div>
+</div>
+
+<div class="sheet" id="sheetSettings" role="dialog" aria-modal="true" aria-labelledby="sgTitle">
+  <div class="sheethead">
+    <div><h3 id="sgTitle">Settings and backup</h3><p class="small muted" style="margin:0">Your dates, your units, your data.</p></div>
+    <button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="grid c2">
+    <div class="field"><label class="fl" for="setLast">Last spring frost</label><input type="date" id="setLast"></div>
+    <div class="field"><label class="fl" for="setFirst">First autumn frost</label><input type="date" id="setFirst"></div>
+  </div>
+  <div class="field">
+    <label class="fl">Measurements</label>
+    <div class="seg" id="unitSeg2" role="group" aria-label="Measurements">
+      <button type="button" data-u="imp" aria-pressed="true">Feet and inches</button>
+      <button type="button" data-u="met" aria-pressed="false">Metres and cm</button>
+    </div>
+  </div>
+  <div id="frostCheck"></div>
+  <div class="field">
+    <label class="fl">Care jobs</label>
+    <label class="task" style="margin:0;cursor:pointer">
+      <span class="cbwrap"><input type="checkbox" id="careOn" checked>
+      <span><span class="tt">Remind me about care jobs</span>
+      <span class="meta">Netting, thinning, earthing up, feeding and staking, at the right week for each crop. Turn this off for sowing and harvest dates only.</span></span></span>
+    </label>
+  </div>
+  <div class="field">
+    <label class="fl" for="setRegion">Region preset</label>
+    <select id="setRegion"></select>
+    <div class="xs muted" style="margin-top:4px">Picking a region replaces the two dates above with typical ones for that area.</div>
+  </div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+  <h4>Backup</h4>
+  <p class="small muted">Everything lives in this browser only. Save a file you keep, so a cleared browser or a new device does not lose your garden.</p>
+  <div class="row" style="margin-bottom:12px">
+    <button class="btn sec" id="btnExport">Save backup file</button>
+    <button class="btn ghost" id="btnImport">Restore from backup</button>
+    <input type="file" id="fileIn" accept="application/json,.json" class="sr">
+  </div>
+  <h4>Use it like an app</h4>
+  <p class="small muted" id="installHint"></p>
+  <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+  <button class="btn danger wide" id="btnReset">Clear everything and start again</button>
+  <p class="xs muted center" style="margin-top:8px">Version 1.0 ✦ DreamsToDone</p>
+</div>
+
+<script>
+/* ============================================================
+   Seed to Supper — crop library and region presets
+   Weeks are relative to the LAST SPRING FROST the user enters.
+   si = weeks BEFORE last frost to sow indoors (0 = not started indoors)
+   tp = weeks relative to last frost to plant out (negative = before)
+   ds = weeks relative to last frost to sow straight outside (null = no)
+   dtm = days from going in the ground to the first pick
+   per = plants that fit in one square (one square = 1 sq ft / 30 cm)
+   win = how many days the harvest usually keeps going
+   via = how many years the seed usually stays good
+   px  = typical shop price per pound, used only as a starting figure
+   ============================================================ */
+var FAMILIES = {
+  sol:{n:"Tomato family",c:"#c2543f"}, bra:{n:"Cabbage family",c:"#4b86c4"},
+  cuc:{n:"Squash family",c:"#3f9c5a"}, leg:{n:"Pea and bean family",c:"#7a9c3c"},
+  api:{n:"Carrot family",c:"#c98a1e"}, all:{n:"Onion family",c:"#8e4bb5"},
+  ama:{n:"Beet family",c:"#b8437a"}, ast:{n:"Lettuce family",c:"#2f8257"},
+  lam:{n:"Mint family",c:"#5b8f8a"}, oth:{n:"Other",c:"#7b6a86"}
+};
+
+var CROPS = [
+/* fruiting */
+{id:"tomato",n:"Tomato",e:"🍅",cat:"fruiting",fam:"sol",per:1,si:7,tp:1,ds:null,dtm:75,win:60,hardy:"tender",succ:0,via:4,px:3.5,
+ comp:["basil","marigold","carrot","chives","nasturtium","borage"],avoid:["cabbage","broccoli","cauliflower","kale","brussels","potato","dill","sweetcorn"],
+ tip:"Pinch out the side shoots on tall kinds and feed once the first fruit sets."},
+{id:"pepper",n:"Sweet pepper",e:"🫑",cat:"fruiting",fam:"sol",per:1,si:9,tp:2,ds:null,dtm:75,win:55,hardy:"tender",succ:0,via:2,px:3,
+ comp:["basil","tomato","spinach"],avoid:["beanbush","beanpole"],tip:"Needs real warmth. Keep it under cover until nights stay mild."},
+{id:"chilli",n:"Chilli",e:"🌶️",cat:"fruiting",fam:"sol",per:1,si:10,tp:2,ds:null,dtm:85,win:60,hardy:"tender",succ:0,via:2,px:6,
+ comp:["basil","tomato"],avoid:[],tip:"The slowest thing in the seed box. Sow it first, before anything else."},
+{id:"aubergine",n:"Aubergine",e:"🍆",cat:"fruiting",fam:"sol",per:1,si:9,tp:2,ds:null,dtm:80,win:45,hardy:"tender",succ:0,via:4,px:2.5,
+ comp:["basil","beanbush"],avoid:[],tip:"Happiest in a pot in the sunniest corner you have."},
+{id:"cucumber",n:"Cucumber",e:"🥒",cat:"fruiting",fam:"cuc",per:2,si:3,tp:2,ds:2,dtm:55,win:50,hardy:"tender",succ:0,via:5,px:1.8,
+ comp:["beanbush","pea","radish","dill","sunflower","nasturtium"],avoid:["potato","sage"],tip:"Grow it up a net or a cane and it takes a quarter of the space."},
+{id:"courgette",n:"Courgette",e:"🥬",cat:"fruiting",fam:"cuc",per:1,si:2,tp:2,ds:1,dtm:50,win:70,hardy:"tender",succ:0,via:4,px:1.6,
+ comp:["sweetcorn","beanbush","nasturtium","borage","marigold"],avoid:["potato"],tip:"One plant needs about two squares to itself. Two plants feed most households."},
+{id:"pumpkin",n:"Pumpkin",e:"🎃",cat:"fruiting",fam:"cuc",per:1,si:2,tp:2,ds:1,dtm:100,win:21,hardy:"tender",succ:0,via:4,px:0.8,
+ comp:["sweetcorn","beanpole","nasturtium","borage"],avoid:["potato"],tip:"It will wander. Give it an edge to trail off."},
+{id:"butternut",n:"Butternut squash",e:"🧈",cat:"fruiting",fam:"cuc",per:1,si:2,tp:2,ds:1,dtm:95,win:21,hardy:"tender",succ:0,via:4,px:1.2,
+ comp:["sweetcorn","beanpole","nasturtium"],avoid:["potato"],tip:"Leave it on the plant until the stalk goes hard and corky."},
+{id:"melon",n:"Melon",e:"🍈",cat:"fruiting",fam:"cuc",per:1,si:3,tp:2,ds:null,dtm:85,win:21,hardy:"tender",succ:0,via:5,px:0.9,
+ comp:["sweetcorn","nasturtium","borage"],avoid:["potato"],tip:"Only worth it with a long warm summer or a greenhouse."},
+{id:"sweetcorn",n:"Sweetcorn",e:"🌽",cat:"fruiting",fam:"oth",per:1,si:0,tp:0,ds:1,dtm:80,win:14,hardy:"tender",succ:0,via:2,px:1.6,
+ comp:["beanpole","beanbush","courgette","pumpkin","cucumber"],avoid:["tomato"],tip:"Plant it in a block, not a row, so the pollen reaches every cob."},
+{id:"strawberry",n:"Strawberry",e:"🍓",cat:"fruiting",fam:"oth",per:4,si:0,tp:-2,ds:null,dtm:0,win:35,hardy:"hardy",succ:0,via:0,px:3.5,perennial:true,
+ comp:["borage","lettuce","spinach","chives"],avoid:["cabbage","broccoli","cauliflower","kale","brussels"],tip:"Plant once and it comes back for three or four years. Replace the oldest plants with their runners."},
+{id:"rhubarb",n:"Rhubarb",e:"🌿",cat:"fruiting",fam:"oth",per:1,si:0,tp:-4,ds:null,dtm:0,win:60,hardy:"hardy",succ:0,via:0,px:3,perennial:true,
+ comp:[],avoid:[],tip:"Pick nothing in the first year. From year two it feeds you every spring."},
+
+/* leaves */
+{id:"lettuce",n:"Lettuce",e:"🥗",cat:"leafy",fam:"ast",per:4,si:5,tp:-3,ds:-4,dtm:45,win:30,hardy:"half",succ:14,via:3,px:2.4,
+ comp:["carrot","radish","springonion","cucumber","strawberry"],avoid:[],tip:"Sow a few seeds every two weeks instead of a whole row at once."},
+{id:"spinach",n:"Spinach",e:"🥬",cat:"leafy",fam:"ama",per:9,si:0,tp:0,ds:-6,dtm:40,win:28,hardy:"hardy",succ:14,via:3,px:4,
+ comp:["cabbage","cauliflower","strawberry","pea"],avoid:[],tip:"Loves the cool ends of the year. It bolts in high summer heat."},
+{id:"chard",n:"Swiss chard",e:"🌿",cat:"leafy",fam:"ama",per:4,si:5,tp:-2,ds:-2,dtm:55,win:90,hardy:"half",succ:0,via:4,px:3,
+ comp:["beetroot","lettuce","onionsets"],avoid:[],tip:"The longest picking season of any leaf here. Cut the outer stems and it keeps going."},
+{id:"rocket",n:"Rocket",e:"🌱",cat:"leafy",fam:"bra",per:9,si:0,tp:0,ds:-4,dtm:30,win:21,hardy:"hardy",succ:14,via:4,px:6,
+ comp:["lettuce","carrot","beetroot"],avoid:["strawberry"],tip:"Fastest crop in this list. Four weeks from seed to the plate."},
+{id:"kale",n:"Kale",e:"🥬",cat:"leafy",fam:"bra",per:1,si:6,tp:-3,ds:-2,dtm:55,win:120,hardy:"hardy",succ:0,via:4,px:3.2,
+ comp:["beetroot","onionsets","dill","calendula","nasturtium","spinach"],avoid:["tomato","strawberry"],tip:"Tastes better after a frost. Keep picking the lower leaves all winter."},
+{id:"pakchoi",n:"Pak choi",e:"🥬",cat:"leafy",fam:"bra",per:4,si:0,tp:0,ds:-3,dtm:45,win:21,hardy:"half",succ:14,via:3,px:2.4,
+ comp:["beetroot","onionsets","calendula"],avoid:["tomato","strawberry"],tip:"Best sown late summer. Spring sowings often run to flower."},
+
+/* cabbage family */
+{id:"cabbage",n:"Cabbage",e:"🥬",cat:"brassica",fam:"bra",per:1,si:7,tp:-3,ds:null,dtm:70,win:30,hardy:"hardy",succ:0,via:4,px:0.9,
+ comp:["beetroot","onionsets","dill","calendula","nasturtium","spinach"],avoid:["tomato","strawberry"],tip:"Net it. Cabbage white butterflies find it within days."},
+{id:"broccoli",n:"Broccoli",e:"🥦",cat:"brassica",fam:"bra",per:1,si:7,tp:-3,ds:null,dtm:65,win:35,hardy:"hardy",succ:0,via:3,px:2.4,
+ comp:["beetroot","onionsets","dill","calendula","nasturtium"],avoid:["tomato","strawberry"],tip:"Cut the main head and the side shoots keep coming for weeks."},
+{id:"cauliflower",n:"Cauliflower",e:"🥦",cat:"brassica",fam:"bra",per:1,si:7,tp:-3,ds:null,dtm:70,win:21,hardy:"half",succ:0,via:4,px:1.8,
+ comp:["beetroot","onionsets","dill","spinach"],avoid:["tomato","strawberry"],tip:"The fussiest of the family. It wants steady water and rich soil."},
+{id:"brussels",n:"Brussels sprouts",e:"🥬",cat:"brassica",fam:"bra",per:1,si:8,tp:-2,ds:null,dtm:100,win:60,hardy:"hardy",succ:0,via:4,px:3,
+ comp:["beetroot","onionsets","nasturtium"],avoid:["tomato","strawberry"],tip:"A long slow crop that holds the bed all season. Worth it for a winter picking."},
+
+/* roots */
+{id:"carrot",n:"Carrot",e:"🥕",cat:"root",fam:"api",per:16,si:0,tp:0,ds:-3,dtm:70,win:35,hardy:"hardy",succ:21,via:3,px:1.2,
+ comp:["onionsets","springonion","leek","lettuce","radish","tomato","chives"],avoid:["dill","parsnip"],tip:"Sow thinly and resist thinning in the evening, the smell draws carrot fly."},
+{id:"radish",n:"Radish",e:"🔴",cat:"root",fam:"bra",per:16,si:0,tp:0,ds:-4,dtm:28,win:14,hardy:"hardy",succ:10,via:4,px:2.8,
+ comp:["carrot","lettuce","cucumber","pea","springonion"],avoid:["strawberry"],tip:"Perfect for filling a square that is waiting for something slower."},
+{id:"beetroot",n:"Beetroot",e:"🟣",cat:"root",fam:"ama",per:9,si:0,tp:0,ds:-4,dtm:55,win:40,hardy:"hardy",succ:21,via:4,px:1.8,
+ comp:["onionsets","cabbage","kale","lettuce","chard"],avoid:["beanpole"],tip:"The young leaves are good in salad, so a thinning is never wasted."},
+{id:"turnip",n:"Turnip",e:"⚪",cat:"root",fam:"bra",per:9,si:0,tp:0,ds:-4,dtm:50,win:28,hardy:"hardy",succ:21,via:4,px:1.6,
+ comp:["pea","onionsets"],avoid:["potato","tomato"],tip:"Pick them small. Big turnips turn woody."},
+{id:"parsnip",n:"Parsnip",e:"🥕",cat:"root",fam:"api",per:9,si:0,tp:0,ds:-2,dtm:110,win:60,hardy:"hardy",succ:0,via:1,px:1.8,
+ comp:["onionsets","radish","lettuce"],avoid:["carrot"],tip:"Use fresh seed every year, old parsnip seed hardly comes up."},
+{id:"potato",n:"Potato",e:"🥔",cat:"root",fam:"sol",per:1,si:0,tp:0,ds:-2,dtm:90,win:21,hardy:"half",succ:0,via:0,px:1,
+ comp:["beanbush","sweetcorn","cabbage","marigold"],avoid:["tomato","cucumber","courgette","pumpkin","sunflower"],tip:"Earth up the stems as they grow so no tuber sees daylight."},
+{id:"sweetpotato",n:"Sweet potato",e:"🍠",cat:"root",fam:"oth",per:1,si:0,tp:3,ds:null,dtm:100,win:21,hardy:"tender",succ:0,via:0,px:1.4,
+ comp:["beanbush","marigold"],avoid:["potato"],tip:"Grown from slips, not seed, and it wants a hot summer."},
+
+/* onion family */
+{id:"onionsets",n:"Onion",e:"🧅",cat:"allium",fam:"all",per:9,si:0,tp:0,ds:-4,dtm:100,win:21,hardy:"hardy",succ:0,via:1,px:1.4,
+ comp:["carrot","beetroot","lettuce","cabbage","strawberry"],avoid:["pea","beanbush","beanpole"],tip:"Sets are easier than seed for a first year."},
+{id:"springonion",n:"Spring onion",e:"🌱",cat:"allium",fam:"all",per:16,si:0,tp:0,ds:-4,dtm:60,win:30,hardy:"hardy",succ:21,via:1,px:4,
+ comp:["carrot","lettuce","beetroot","strawberry"],avoid:["pea","beanbush","beanpole"],tip:"Squeeze them into the gaps between slower crops."},
+{id:"leek",n:"Leek",e:"🥬",cat:"allium",fam:"all",per:9,si:10,tp:-2,ds:null,dtm:110,win:90,hardy:"hardy",succ:0,via:2,px:2.4,
+ comp:["carrot","celery","onionsets"],avoid:["pea","beanbush","beanpole"],tip:"Drop each seedling into a deep hole to get a long white stem."},
+{id:"garlic",n:"Garlic",e:"🧄",cat:"allium",fam:"all",per:9,si:0,tp:0,ds:null,dtm:240,win:14,hardy:"hardy",succ:0,via:0,px:6,autumn:4,
+ comp:["carrot","beetroot","strawberry","tomato"],avoid:["pea","beanbush","beanpole"],tip:"Goes in before winter and comes out next summer. It needs the cold to split into cloves."},
+{id:"shallot",n:"Shallot",e:"🧅",cat:"allium",fam:"all",per:9,si:0,tp:0,ds:-4,dtm:100,win:21,hardy:"hardy",succ:0,via:1,px:3.5,
+ comp:["carrot","beetroot","lettuce"],avoid:["pea","beanbush","beanpole"],tip:"One bulb gives you a cluster of six or more."},
+
+/* peas and beans */
+{id:"pea",n:"Pea",e:"🫛",cat:"legume",fam:"leg",per:8,si:0,tp:0,ds:-6,dtm:60,win:28,hardy:"hardy",succ:14,via:3,px:3,
+ comp:["carrot","radish","cucumber","sweetcorn","lettuce","turnip"],avoid:["onionsets","springonion","garlic","leek","shallot","chives"],tip:"Sow early. Peas hate the heat more than they mind the cold."},
+{id:"beanbush",n:"Bush bean",e:"🫘",cat:"legume",fam:"leg",per:9,si:0,tp:0,ds:1,dtm:55,win:40,hardy:"tender",succ:21,via:3,px:2.6,
+ comp:["sweetcorn","cucumber","radish","potato","courgette"],avoid:["onionsets","springonion","garlic","leek","shallot","chives"],tip:"A fresh sowing every three weeks keeps beans coming until frost."},
+{id:"beanpole",n:"Climbing bean",e:"🫘",cat:"legume",fam:"leg",per:8,si:2,tp:1,ds:1,dtm:65,win:60,hardy:"tender",succ:0,via:3,px:2.6,
+ comp:["sweetcorn","courgette","radish","nasturtium"],avoid:["onionsets","springonion","garlic","leek","shallot","beetroot"],tip:"The best crop per square in the whole garden, because it grows upwards."},
+{id:"broadbean",n:"Broad bean",e:"🫘",cat:"legume",fam:"leg",per:4,si:0,tp:0,ds:-8,dtm:85,win:28,hardy:"hardy",succ:0,via:3,px:2.8,
+ comp:["potato","sweetcorn","cabbage"],avoid:["onionsets","garlic","leek","shallot"],tip:"Pinch the tips out once the first pods set and blackfly mostly leave it alone."},
+
+/* herbs */
+{id:"basil",n:"Basil",e:"🌿",cat:"herb",fam:"lam",per:4,si:6,tp:1,ds:null,dtm:60,win:70,hardy:"tender",succ:0,via:5,px:12,
+ comp:["tomato","pepper","aubergine"],avoid:[],tip:"Pick from the top so it bushes out instead of going to flower."},
+{id:"coriander",n:"Coriander",e:"🌿",cat:"herb",fam:"api",per:9,si:0,tp:0,ds:-2,dtm:50,win:21,hardy:"half",succ:14,via:3,px:12,
+ comp:["spinach","pea"],avoid:["dill"],tip:"It bolts in heat, so sow a little and often in the cooler weeks."},
+{id:"parsley",n:"Parsley",e:"🌿",cat:"herb",fam:"api",per:4,si:8,tp:-2,ds:null,dtm:75,win:120,hardy:"hardy",succ:0,via:2,px:10,
+ comp:["tomato","carrot","chives"],avoid:[],tip:"Slow to germinate. Soak the seed overnight and be patient."},
+{id:"dill",n:"Dill",e:"🌿",cat:"herb",fam:"api",per:4,si:0,tp:0,ds:-2,dtm:55,win:30,hardy:"half",succ:21,via:3,px:12,
+ comp:["cabbage","cucumber","lettuce","onionsets"],avoid:["carrot","tomato","coriander"],tip:"Its flowers bring in the tiny wasps that eat aphids."},
+{id:"chives",n:"Chives",e:"🌱",cat:"herb",fam:"all",per:9,si:0,tp:-3,ds:null,dtm:0,win:150,hardy:"hardy",succ:0,via:2,px:14,perennial:true,
+ comp:["carrot","tomato","strawberry","parsley"],avoid:["pea","beanbush","beanpole"],tip:"Plant once and it returns every spring for years."},
+{id:"mint",n:"Mint",e:"🌿",cat:"herb",fam:"lam",per:1,si:0,tp:-2,ds:null,dtm:0,win:150,hardy:"hardy",succ:0,via:0,px:14,perennial:true,
+ comp:["cabbage","tomato"],avoid:[],tip:"Keep it in a pot sunk in the bed, or it takes the whole bed."},
+{id:"thyme",n:"Thyme",e:"🌿",cat:"herb",fam:"lam",per:4,si:0,tp:-2,ds:null,dtm:0,win:180,hardy:"hardy",succ:0,via:0,px:18,perennial:true,
+ comp:["cabbage","strawberry"],avoid:[],tip:"Wants dry feet. Do not water it like a vegetable."},
+{id:"rosemary",n:"Rosemary",e:"🌿",cat:"herb",fam:"lam",per:1,si:0,tp:-2,ds:null,dtm:0,win:180,hardy:"hardy",succ:0,via:0,px:18,perennial:true,
+ comp:["cabbage","carrot","beanbush"],avoid:[],tip:"Buy a plant rather than seed. Rosemary from seed takes forever."},
+{id:"oregano",n:"Oregano",e:"🌿",cat:"herb",fam:"lam",per:4,si:0,tp:-2,ds:null,dtm:0,win:180,hardy:"hardy",succ:0,via:0,px:16,perennial:true,
+ comp:["cabbage","cucumber"],avoid:[],tip:"The flavour gets stronger in poor dry soil."},
+{id:"sage",n:"Sage",e:"🌿",cat:"herb",fam:"lam",per:1,si:0,tp:-2,ds:null,dtm:0,win:180,hardy:"hardy",succ:0,via:0,px:16,perennial:true,
+ comp:["cabbage","carrot","strawberry"],avoid:["cucumber"],tip:"Cut it back each spring so it does not go woody."},
+
+/* flowers that work for you */
+{id:"marigold",n:"Marigold",e:"🌼",cat:"flower",fam:"ast",per:4,si:6,tp:1,ds:1,dtm:50,win:90,hardy:"tender",succ:0,via:3,px:0,
+ comp:["tomato","potato","courgette","cabbage"],avoid:[],tip:"Plant it between the tomatoes. It earns its square by pulling pests away."},
+{id:"nasturtium",n:"Nasturtium",e:"🌺",cat:"flower",fam:"oth",per:1,si:0,tp:0,ds:1,dtm:55,win:90,hardy:"tender",succ:0,via:4,px:0,
+ comp:["cucumber","courgette","cabbage","beanpole","tomato"],avoid:[],tip:"Blackfly go to the nasturtium instead of your beans. The flowers are edible."},
+{id:"calendula",n:"Calendula",e:"🌻",cat:"flower",fam:"ast",per:4,si:0,tp:0,ds:-2,dtm:55,win:90,hardy:"hardy",succ:0,via:4,px:0,
+ comp:["cabbage","broccoli","lettuce"],avoid:[],tip:"Self seeds happily, so one packet lasts years."},
+{id:"borage",n:"Borage",e:"💙",cat:"flower",fam:"oth",per:1,si:0,tp:0,ds:1,dtm:55,win:90,hardy:"half",succ:0,via:3,px:0,
+ comp:["strawberry","tomato","courgette"],avoid:[],tip:"The best bee plant here. Put one near the squash and watch pollination improve."},
+{id:"sunflower",n:"Sunflower",e:"🌻",cat:"flower",fam:"ast",per:1,si:0,tp:0,ds:1,dtm:90,win:21,hardy:"tender",succ:0,via:3,px:0,
+ comp:["cucumber","sweetcorn"],avoid:["potato"],tip:"Plant it on the north side so it does not shade everything else."}
+];
+
+var CATS=[{id:"all",n:"Everything"},{id:"fruiting",n:"Fruiting"},{id:"leafy",n:"Leaves"},{id:"brassica",n:"Cabbages"},
+{id:"root",n:"Roots"},{id:"allium",n:"Onions"},{id:"legume",n:"Peas and beans"},{id:"herb",n:"Herbs"},{id:"flower",n:"Flowers"}];
+
+/* Typical frost dates. Averages only, and the user can change both dates.
+   m/d pairs; south:true means the growing season runs across the new year. */
+var REGIONS=[
+ {id:"custom",n:"I will enter my own dates",lf:null,ff:null},
+ {id:"us3",n:"US zone 3 (northern Minnesota, Maine)",lf:[5,25],ff:[9,15]},
+ {id:"us4",n:"US zone 4 (Minneapolis, Vermont)",lf:[5,12],ff:[9,30]},
+ {id:"us5",n:"US zone 5 (Chicago, Denver, Boston)",lf:[5,1],ff:[10,10]},
+ {id:"us6",n:"US zone 6 (Kansas City, Philadelphia)",lf:[4,20],ff:[10,20]},
+ {id:"us7",n:"US zone 7 (Washington DC, Oklahoma City)",lf:[4,10],ff:[11,1]},
+ {id:"us8",n:"US zone 8 (Atlanta, Dallas, Seattle)",lf:[3,25],ff:[11,15]},
+ {id:"us9",n:"US zone 9 (Houston, Orlando, coastal California)",lf:[2,20],ff:[12,10]},
+ {id:"us10",n:"US zone 10 (south Florida, southern California)",lf:[1,20],ff:[12,28]},
+ {id:"cae",n:"Canada prairies (Edmonton, Winnipeg)",lf:[5,25],ff:[9,15]},
+ {id:"cat",n:"Canada east (Toronto, Montreal)",lf:[5,10],ff:[10,5]},
+ {id:"cav",n:"Canada west coast (Vancouver)",lf:[4,1],ff:[11,10]},
+ {id:"uks",n:"UK south (London, Kent, Cornwall)",lf:[4,20],ff:[11,5]},
+ {id:"ukm",n:"UK midlands and Wales",lf:[5,5],ff:[10,25]},
+ {id:"ukn",n:"UK north and Scotland",lf:[5,20],ff:[10,10]},
+ {id:"ie",n:"Ireland",lf:[4,25],ff:[11,1]},
+ {id:"frn",n:"France north (Paris, Normandy)",lf:[4,25],ff:[11,5]},
+ {id:"frs",n:"France south and Mediterranean",lf:[3,20],ff:[11,25]},
+ {id:"de",n:"Germany, Netherlands, Belgium",lf:[5,10],ff:[10,20]},
+ {id:"nord",n:"Nordic (Oslo, Stockholm, Helsinki)",lf:[5,25],ff:[9,30]},
+ {id:"aut",n:"Australia temperate (Melbourne, Adelaide, Sydney)",lf:[9,20],ff:[5,10],south:true},
+ {id:"auc",n:"Australia cool (Canberra, Tasmania)",lf:[10,15],ff:[4,20],south:true},
+ {id:"aus",n:"Australia warm (Brisbane, Perth)",lf:[8,15],ff:[6,20],south:true},
+ {id:"nz",n:"New Zealand (Auckland, Wellington)",lf:[9,25],ff:[5,15],south:true},
+ {id:"za",n:"South Africa inland (Johannesburg, Pretoria)",lf:[9,1],ff:[5,20],south:true},
+ {id:"trop",n:"Frost free or tropical",lf:[1,15],ff:[12,28]}
+];
+
+var UNITS=[{id:"lb",n:"pounds",w:1},{id:"oz",n:"ounces",w:0.0625},{id:"kg",n:"kilos",w:2.205},{id:"g",n:"grams",w:0.0022},
+{id:"each",n:"items",w:0},{id:"bunch",n:"bunches",w:0},{id:"punnet",n:"punnets",w:0}];
+
+var THEMES=[
+ {id:"bloom-light",n:"Bloom",mode:"Light",sw:["#fdf6fb","#d6368f","#4f9d6a"]},
+ {id:"bloom-dark",n:"Bloom",mode:"Dark",sw:["#1d1024","#ff7ac0","#6fc98c"]},
+ {id:"green-light",n:"Greenhouse",mode:"Light",sw:["#f6faf4","#2f8257","#7a9c3c"]},
+ {id:"green-dark",n:"Greenhouse",mode:"Dark",sw:["#0f1a14","#5fcf8c","#b9d36a"]},
+ {id:"harvest-light",n:"Harvest",mode:"Light",sw:["#fdf7f1","#c4622c","#6f9a4e"]},
+ {id:"midnight-dark",n:"Midnight garden",mode:"Dark",sw:["#10132a","#8f9dff","#f08ad0"]}
+];
+
+
+/* ============================================================
+   Care jobs: the few things that actually lose a crop if missed.
+   a = anchor ("in" = the day it goes in the ground, "pick" = first pick)
+   d = days from that anchor (negative means before it)
+   ============================================================ */
+var CARE={
+ tomato:[{a:"in",d:21,t:"tie the stems in and pinch out the side shoots"},{a:"pick",d:-14,t:"start feeding every week, the first fruit has set"},{a:"pick",d:14,t:"take off the lower leaves to keep air moving"}],
+ pepper:[{a:"in",d:21,t:"pinch the growing tip once so it bushes out"},{a:"pick",d:-14,t:"start feeding every week"}],
+ chilli:[{a:"pick",d:-14,t:"start feeding every week"}],
+ aubergine:[{a:"in",d:28,t:"stake it, the fruit gets heavy"},{a:"pick",d:-14,t:"start feeding every week"}],
+ cucumber:[{a:"in",d:14,t:"put a net or canes up to climb"},{a:"in",d:28,t:"water at the base, not over the leaves, or mildew follows"}],
+ courgette:[{a:"in",d:28,t:"water at the base and check under the leaves for the first fruit"}],
+ pumpkin:[{a:"pick",d:-21,t:"slide a tile or board under each fruit so it does not rot"}],
+ butternut:[{a:"pick",d:-21,t:"slide a tile or board under each fruit so it does not rot"}],
+ melon:[{a:"pick",d:-21,t:"support the fruit and stop watering as it ripens"}],
+ sweetcorn:[{a:"in",d:42,t:"tap the tassels at midday to help it pollinate"}],
+ strawberry:[{a:"pick",d:-14,t:"tuck straw under the fruit and net it against birds"},{a:"pick",d:35,t:"cut the old leaves back and pot up the runners"}],
+ rhubarb:[{a:"in",d:30,t:"mulch thickly and pull any flower stalk out"}],
+ lettuce:[{a:"in",d:14,t:"thin the seedlings and keep the soil damp or it bolts"}],
+ spinach:[{a:"in",d:14,t:"thin the seedlings, crowded spinach bolts first"}],
+ chard:[{a:"in",d:21,t:"thin to one strong plant every 20 cm",ti:"thin to one strong plant every 8 inches"}],
+ rocket:[{a:"in",d:14,t:"pick little and often, flowers mean it is over"}],
+ kale:[{a:"in",d:0,t:"net it now, cabbage whites find it in days"},{a:"in",d:35,t:"check under the leaves for caterpillars"}],
+ pakchoi:[{a:"in",d:0,t:"net it and watch for flea beetle holes"}],
+ cabbage:[{a:"in",d:0,t:"net it now, cabbage whites find it in days"},{a:"in",d:35,t:"check under the leaves for caterpillars"}],
+ broccoli:[{a:"in",d:0,t:"net it now against cabbage whites and pigeons"},{a:"pick",d:7,t:"cut the main head so the side shoots come"}],
+ cauliflower:[{a:"in",d:0,t:"net it now and keep the water steady"},{a:"pick",d:-7,t:"bend a leaf over the head to keep it white"}],
+ brussels:[{a:"in",d:0,t:"net it now"},{a:"in",d:70,t:"stake it before the autumn winds"}],
+ carrot:[{a:"in",d:21,t:"thin them in the evening, the smell draws carrot fly"}],
+ radish:[{a:"in",d:10,t:"thin to one every 3 cm or you get leaves and no root",ti:"thin to one every inch or you get leaves and no root"}],
+ beetroot:[{a:"in",d:21,t:"thin to one seedling per cluster"}],
+ turnip:[{a:"in",d:14,t:"thin to one every 10 cm",ti:"thin to one every 4 inches"}],
+ parsnip:[{a:"in",d:28,t:"thin to one every 15 cm and keep the weeds off",ti:"thin to one every 6 inches and keep the weeds off"}],
+ potato:[{a:"in",d:21,t:"earth up the stems so no tuber sees daylight"},{a:"in",d:42,t:"earth up again and water in dry spells"}],
+ sweetpotato:[{a:"in",d:35,t:"lift the vines off the soil so they do not root everywhere"}],
+ onionsets:[{a:"in",d:28,t:"keep the weeds off, onions hate competition"}],
+ springonion:[{a:"in",d:21,t:"thin so each one has room to swell"}],
+ leek:[{a:"in",d:42,t:"draw soil up the stems for a longer white part"}],
+ garlic:[{a:"pick",d:-60,t:"feed it and keep the weeds off while the bulbs swell"},{a:"pick",d:-14,t:"stop watering so the bulbs dry and store"}],
+ shallot:[{a:"in",d:28,t:"keep the weeds off and firm any bulbs the birds lift"}],
+ pea:[{a:"in",d:14,t:"give them twigs or netting to climb before they flop"}],
+ beanbush:[{a:"in",d:21,t:"keep picking, every pod left slows the next"}],
+ beanpole:[{a:"in",d:7,t:"get the canes or net up now, they run fast"},{a:"pick",d:7,t:"pick every few days or the pods turn stringy"}],
+ broadbean:[{a:"pick",d:-21,t:"pinch the tips out, it keeps blackfly off"}],
+ basil:[{a:"in",d:21,t:"pick from the top so it bushes instead of flowering"}],
+ coriander:[{a:"in",d:14,t:"pick often and sow a few more, it bolts in heat"}],
+ parsley:[{a:"in",d:35,t:"cut the outer stalks first, leave the middle growing"}],
+ dill:[{a:"in",d:21,t:"let a few flower, they bring in the aphid eaters"}],
+ chives:[{a:"in",d:40,t:"cut the clump back after flowering for fresh leaves"}],
+ mint:[{a:"in",d:30,t:"cut it back hard once, it comes back thicker"}],
+ thyme:[{a:"in",d:40,t:"trim after flowering so it does not go woody"}],
+ rosemary:[{a:"in",d:40,t:"light trim only, never cut into the old wood"}],
+ oregano:[{a:"in",d:40,t:"cut back after flowering"}],
+ sage:[{a:"in",d:40,t:"trim the soft growth, leave the woody base"}],
+ marigold:[{a:"in",d:35,t:"pick the dead flowers off so it keeps going"}],
+ nasturtium:[{a:"in",d:35,t:"leave the blackfly on it, that is the whole point"}],
+ calendula:[{a:"in",d:35,t:"pick the dead flowers off weekly"}],
+ borage:[{a:"in",d:40,t:"cut some back before it seeds everywhere"}],
+ sunflower:[{a:"in",d:42,t:"stake it before it gets top heavy"}]
+};
+CROPS.forEach(function(c){ c.care=CARE[c.id]||[]; });
+
+/* ============================================================
+   Ready made plans, so a new gardener is not staring at an empty page
+   ============================================================ */
+var STARTERS=[
+ {id:"beginner",n:"Beginner bed",e:"🌱",
+  d:"Forgiving crops, and something to pick within a month. Needs about 16 squares.",
+  bedName:"Starter bed",w:4,h:4,
+  cells:{"0,0":"tomato","0,1":"basil","0,2":"lettuce","0,3":"lettuce",
+         "1,0":"courgette","1,2":"radish","1,3":"radish",
+         "2,0":"beanbush","2,1":"beanbush","2,2":"carrot","2,3":"carrot",
+         "3,0":"marigold","3,1":"springonion","3,2":"beetroot","3,3":"beetroot"}},
+ {id:"salad",n:"Salad all summer",e:"🥗",
+  d:"Cut and come again leaves, sown again every two weeks so it never runs out. Needs about 12 squares.",
+  bedName:"Salad bed",w:4,h:3,
+  cells:{"0,0":"lettuce","0,1":"lettuce","0,2":"rocket","0,3":"rocket",
+         "1,0":"springonion","1,1":"radish","1,2":"pakchoi","1,3":"chard",
+         "2,0":"cucumber","2,2":"basil","2,3":"coriander"}},
+ {id:"family",n:"Feed a family of four",e:"🧺",
+  d:"Crops that fill a plate and keep: potatoes, onions, roots and beans. Needs about 24 squares.",
+  bedName:"Main bed",w:6,h:4,
+  cells:{"0,0":"potato","0,1":"potato","0,2":"potato","0,3":"onionsets","0,4":"onionsets","0,5":"garlic",
+         "1,0":"carrot","1,1":"carrot","1,2":"beetroot","1,3":"beetroot","1,4":"leek","1,5":"leek",
+         "2,0":"beanpole","2,1":"beanpole","2,2":"pea","2,3":"pea","2,4":"kale","2,5":"kale",
+         "3,0":"courgette","3,2":"tomato","3,3":"tomato","3,4":"cabbage","3,5":"marigold"}},
+ {id:"pots",n:"Pots and balcony",e:"🪴",
+  d:"Everything here grows happily in a container by a sunny door. Needs about 6 pots.",
+  bedName:"Pots by the door",w:3,h:2,
+  cells:{"0,0":"tomato","0,1":"basil","0,2":"chilli",
+         "1,0":"lettuce","1,1":"strawberry","1,2":"chives"}}
+];
+
+/* ============================================================
+   Seed to Supper — app logic
+   ============================================================ */
+var SEED=false; /* DEMO-FLAG */
+
+var KEY='dtd_seed_to_supper_v1';
+var CB={}; CROPS.forEach(function(c){CB[c.id]=c;});
+var DAY=86400000;
+
+var state={
+  v:1,setup:false,region:'',lf:'',ff:'',units:'imp',theme:'bloom-light',
+  plan:[],done:{},beds:[],harvest:[],seeds:[],customCrops:[],careOn:true,tab:'now'
+};
+function allCropList(){ return CROPS.concat(state.customCrops||[]); }
+function rebuildCB(){ CB={}; allCropList().forEach(function(c){ CB[c.id]=c; }); }
+
+/* ---------- storage ---------- */
+var canStore=(function(){try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return true;}catch(e){return false;}})();
+function save(){ if(!canStore)return; try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){ toast('Could not save. Your browser storage may be full.'); } }
+function load(){
+  if(!canStore)return false;
+  try{ var r=localStorage.getItem(KEY); if(!r)return false; var o=JSON.parse(r);
+    if(o&&typeof o==='object'){ for(var k in o){ if(Object.prototype.hasOwnProperty.call(o,k)) state[k]=o[k]; } return !!state.setup; }
+  }catch(e){}
+  return false;
+}
+
+/* ---------- dates ---------- */
+function parseD(s){ if(!s)return null; var p=String(s).split('-'); return new Date(+p[0],(+p[1])-1,+p[2]); }
+function iso(d){ var m=d.getMonth()+1,day=d.getDate(); return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(day<10?'0':'')+day; }
+function addD(d,n){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n); }
+function today(){ var n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); }
+function dayDiff(a,b){ return Math.round((a-b)/DAY); }
+function fmt(d){ if(!d)return ''; return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}); }
+function fmtLong(d){ if(!d)return ''; return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}); }
+function fmtFull(d){ if(!d)return ''; return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}); }
+function season(){
+  var lf=parseD(state.lf),ff=parseD(state.ff);
+  if(!lf||!ff) return null;
+  if(ff<=lf) ff=new Date(ff.getFullYear()+1,ff.getMonth(),ff.getDate());
+  return {lf:lf,ff:ff,len:dayDiff(ff,lf)};
+}
+function regionDate(mdPair,after){
+  var t=today(),y=t.getFullYear();
+  var c=new Date(y,mdPair[0]-1,mdPair[1]);
+  if(after){ while(c<=after) c=new Date(c.getFullYear()+1,c.getMonth(),c.getDate()); return c; }
+  if(dayDiff(t,c)>150) c=new Date(y+1,mdPair[0]-1,mdPair[1]);
+  return c;
+}
+
+/* ---------- plan maths ---------- */
+/* Every date below is counted from the two frost dates the gardener typed in. */
+function cropDates(crop,item){
+  var s=season(); if(!s)return null;
+  var ov=(item&&item.ov)?item.ov:{};
+  var o={indoor:null,out:null,direct:null,inGround:null,pick:null,pickEnd:null,risk:null,perennial:!!crop.perennial,custom:false};
+
+  /* 1. the dates your frost dates give */
+  if(crop.autumn){
+    o.direct=addD(s.ff,-crop.autumn*7);
+  }else{
+    if(crop.si>0){ o.indoor=addD(s.lf,-crop.si*7); o.out=addD(s.lf,Math.round(crop.tp*7)); }
+    if(crop.ds!==null&&crop.ds!==undefined) o.direct=addD(s.lf,Math.round(crop.ds*7));
+    if(!o.out&&!o.direct&&crop.perennial) o.out=addD(s.lf,Math.round((crop.tp||0)*7));
+  }
+
+  /* 2. anything the gardener set themselves wins */
+  if(ov.indoor){ o.indoor=parseD(ov.indoor); o.custom=true; }
+  if(ov.out){ o.out=parseD(ov.out); o.custom=true; }
+  if(ov.direct){ o.direct=parseD(ov.direct); o.custom=true; }
+
+  /* 3. when it is actually in the ground */
+  if(o.out) o.inGround=o.out;
+  if(o.direct&&(!o.inGround||o.direct<o.inGround)) o.inGround=o.direct;
+  if(!o.inGround) o.inGround=s.lf;
+
+  /* 4. picking */
+  if(ov.pick){ o.pick=parseD(ov.pick); o.custom=true; }
+  else if(crop.perennial||!crop.dtm) o.pick=addD(o.inGround,21);
+  else o.pick=addD(o.inGround,crop.dtm);
+
+  if(ov.pickEnd){ o.pickEnd=parseD(ov.pickEnd); o.custom=true; }
+  else{
+    o.pickEnd=addD(o.pick,crop.win||30);
+    if(crop.hardy==='tender'&&!crop.autumn&&o.pickEnd>s.ff) o.pickEnd=s.ff;
+  }
+  if(o.pickEnd<o.pick) o.pickEnd=addD(o.pick,7);
+
+  /* 5. season length check, only on dates we worked out */
+  if(!ov.pick&&crop.hardy==='tender'&&!crop.autumn&&o.pick>s.ff) o.risk=dayDiff(o.pick,s.ff);
+  return o;
+}
+function succSowings(crop,item){
+  var s=season(); if(!s||!crop.succ)return [];
+  var d=cropDates(crop,item); if(!d)return [];
+  var first=d.direct||d.indoor; if(!first)return [];
+  var out=[],cur=addD(first,crop.succ),guard=0;
+  var lastUseful=addD(s.ff,-((crop.dtm||30)+10));
+  while(cur<=lastUseful&&guard<8){ out.push(new Date(cur)); cur=addD(cur,crop.succ); guard++; }
+  return out;
+}
+function tasksFor(item){
+  var crop=CB[item.cropId]; if(!crop)return [];
+  var d=cropDates(crop,item); if(!d)return [];
+  var t=[],nm=item.variety?crop.n+' ('+item.variety+')':crop.n;
+  var own=(item&&item.ov)?item.ov:{};
+  function why(key,fallback){ return own[key]?'your own date':fallback; }
+  if(crop.autumn){
+    t.push({id:item.id+'|'+seasonKey()+'|sow',pid:item.id,cropId:crop.id,type:'sow',date:d.direct,label:'Plant '+nm,note:why('direct','About '+crop.autumn+' weeks before your first frost')});
+  }else{
+    if(d.indoor) t.push({id:item.id+'|'+seasonKey()+'|indoor',pid:item.id,cropId:crop.id,type:'indoor',date:d.indoor,label:'Sow '+nm+' indoors',note:why('indoor',crop.si+' weeks before your last frost')});
+    if(d.out&&(crop.si>0||crop.perennial)) t.push({id:item.id+'|'+seasonKey()+'|out',pid:item.id,cropId:crop.id,type:'out',date:d.out,label:'Plant '+nm+' outside',note:why('out',crop.perennial&&crop.si===0?'Plant once, it comes back each year':(crop.tp<0?Math.abs(crop.tp)+' weeks before':crop.tp===0?'right at':crop.tp+' weeks after')+' your last frost')});
+    if(d.direct) t.push({id:item.id+'|'+seasonKey()+'|direct',pid:item.id,cropId:crop.id,type:'direct',date:d.direct,label:'Sow '+nm+' straight outside',note:why('direct',(crop.ds<0?Math.abs(crop.ds)+' weeks before':crop.ds===0?'right at':crop.ds+' weeks after')+' your last frost')});
+    succSowings(crop,item).forEach(function(dt,i){
+      t.push({id:item.id+'|'+seasonKey()+'|s'+i,pid:item.id,cropId:crop.id,type:'succ',date:dt,label:'Sow more '+nm,note:'Keeps the picking going instead of one big glut'});
+    });
+  }
+  if(d.pick) t.push({id:item.id+'|'+seasonKey()+'|pick',pid:item.id,cropId:crop.id,type:'pick',date:d.pick,label:'First '+nm+' should be ready',note:why('pick',crop.perennial?'Established plants':(crop.dtm||30)+' days after it went in the ground')});
+  /* care jobs: the few things that lose the crop if they are missed */
+  if(state.careOn!==false&&crop.care&&crop.care.length){
+    var s2=season();
+    crop.care.forEach(function(cj,i){
+      var anchor=(cj.a==='pick')?d.pick:d.inGround;
+      if(!anchor)return;
+      var dt=addD(anchor,cj.d);
+      if(d.inGround&&dt<d.inGround) dt=d.inGround;
+      if(s2&&dt>addD(s2.ff,30))return;
+      var wk=Math.round(Math.abs(cj.d)/7), wkTxt=wk+(wk===1?' week':' weeks');
+      var txt=(state.units==='imp'&&cj.ti)?cj.ti:cj.t;
+      t.push({id:item.id+'|'+seasonKey()+'|c'+i,pid:item.id,cropId:crop.id,type:'care',
+        date:dt,label:crop.n+': '+txt,
+        note:cj.a==='pick'?(cj.d<0?wkTxt+' before the first pick':'just after picking starts')
+                          :(cj.d<7?'as it goes in the ground':'about '+wkTxt+' after it goes in')});
+    });
+  }
+  return t;
+}
+function allTasks(){
+  var out=[];
+  state.plan.forEach(function(it){ out=out.concat(tasksFor(it)); });
+  out.sort(function(a,b){ return a.date-b.date; });
+  return out;
+}
+
+/* ---------- what can still be sown today ---------- */
+/* A crop qualifies when today sits inside its sowing window AND there is still
+   enough time for it to finish before the first frost the gardener entered.   */
+function sowWindow(crop){
+  var s=season(); if(!s)return null;
+  var out=null;
+  if(crop.perennial) return null;
+  if(crop.autumn){
+    var p=addD(s.ff,-crop.autumn*7);
+    return {start:addD(p,-14),end:addD(p,14),how:'plant',need:0};
+  }
+  if(crop.si>0){
+    var st=addD(s.lf,-crop.si*7);
+    var need=crop.si*7+(crop.dtm||30);
+    out={start:addD(st,-7),end:addD(s.ff,-(need+7)),how:'indoors',need:need};
+  }
+  if(crop.ds!==null&&crop.ds!==undefined){
+    var st2=addD(s.lf,Math.round(crop.ds*7));
+    var need2=(crop.dtm||30);
+    var o2={start:addD(st2,-7),end:addD(s.ff,-(need2+7)),how:'outside',need:need2};
+    if(!out||o2.end>out.end) out=o2;
+  }
+  return out;
+}
+function sowableNow(){
+  var t=today(),s=season(); if(!s)return [];
+  var have={}; state.plan.forEach(function(p){have[p.cropId]=1;});
+  return allCropList().map(function(c){
+    var w=sowWindow(c); if(!w)return null;
+    if(t<w.start||t>w.end)return null;
+    return {c:c,w:w,left:dayDiff(w.end,t),have:!!have[c.id]};
+  }).filter(Boolean).sort(function(a,b){ return a.left-b.left; });
+}
+function nextSowDate(){
+  var t=today(),best=null;
+  allCropList().forEach(function(c){
+    var w=sowWindow(c); if(!w)return;
+    if(w.start>t&&w.end>w.start&&(!best||w.start<best.d)) best={d:w.start,c:c};
+  });
+  return best;
+}
+
+/* ---------- helpers ---------- */
+function uid(){ return Math.random().toString(36).slice(2,9); }
+/* jobs are ticked per season, so next year starts with a clean list */
+function seasonKey(){ return (state.lf||'0000').slice(0,4)+(state.ff||'').slice(0,4); }
+function el(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
+function toast(m){ var t=el('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on');},2300); }
+function sqLabel(){ return state.units==='met'?'30 cm square':'1 ft square'; }
+function bedSizeText(w,h){
+  if(state.units==='met') return (w*0.3).toFixed(1)+' m by '+(h*0.3).toFixed(1)+' m';
+  return w+' ft by '+h+' ft';
+}
+function weightLb(amt,unit){ var u=UNITS.filter(function(x){return x.id===unit;})[0]; return u&&u.w?amt*u.w:0; }
+function wUnitName(){ return state.units==='met'?'kg':'lb'; }
+function showWeight(lb){ return state.units==='met'?(lb/2.205):lb; }
+
+/* ---------- sheets ---------- */
+var openSheet=null,lastFocus=null;
+var BG=['header','main','footer','nav.tabs'];
+function bgInert(on){
+  BG.forEach(function(sel){
+    var e=document.querySelector(sel); if(!e)return;
+    if(on){ e.setAttribute('aria-hidden','true'); try{e.inert=true;}catch(err){} }
+    else { e.removeAttribute('aria-hidden'); try{e.inert=false;}catch(err){} }
+  });
+}
+function focusables(box){
+  var list=box.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
+  return Array.prototype.filter.call(list,function(e){
+    return e.offsetWidth>0||e.offsetHeight>0||e===document.activeElement;
+  });
+}
+function sheet(id){
+  var keep=(openSheet?lastFocus:document.activeElement);
+  closeSheet(true);
+  lastFocus=keep;
+  var s=el(id); el('scrim').classList.add('on'); s.classList.add('on'); openSheet=s;
+  document.body.style.overflow='hidden';
+  bgInert(true);
+  s.scrollTop=0;
+  var f=s.querySelector('input,select,button:not([data-close])');
+  if(f&&window.innerWidth>680) try{f.focus();}catch(e){}
+  else try{ s.setAttribute('tabindex','-1'); s.focus(); }catch(e){}
+}
+function closeSheet(keepFocus){
+  if(openSheet){ openSheet.classList.remove('on'); openSheet=null; }
+  el('scrim').classList.remove('on'); document.body.style.overflow='';
+  bgInert(false);
+  if(!keepFocus&&lastFocus){ try{ lastFocus.focus(); }catch(e){} lastFocus=null; }
+}
+/* keep the keyboard inside an open sheet */
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Tab'||!openSheet)return;
+  var f=focusables(openSheet); if(!f.length)return;
+  var first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&(document.activeElement===first||!openSheet.contains(document.activeElement))){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey&&(document.activeElement===last||!openSheet.contains(document.activeElement))){ e.preventDefault(); first.focus(); }
+},true);
+document.addEventListener('click',function(e){
+  var c=e.target.closest('[data-close]'); if(c){ closeSheet(); }
+});
+el('scrim').addEventListener('click',closeSheet);
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeSheet(); });
+
+/* ---------- theme ---------- */
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',state.theme);
+  var dark=state.theme.indexOf('dark')>-1;
+  var m=document.querySelector('meta[name=theme-color]');
+  var bgs={'bloom-light':'#fdf6fb','bloom-dark':'#1d1024','green-light':'#f6faf4','green-dark':'#0f1a14','harvest-light':'#fdf7f1','midnight-dark':'#10132a'};
+  if(m) m.setAttribute('content',bgs[state.theme]||(dark?'#1d1024':'#fdf6fb'));
+}
+function renderThemes(){
+  el('themeList').innerHTML=THEMES.map(function(t){
+    return '<button class="crop'+(state.theme===t.id?' added':'')+'" data-theme="'+t.id+'">'+
+      '<span class="ic" style="background:'+t.sw[0]+';border-color:'+t.sw[1]+'">'+
+      '<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:'+t.sw[1]+'"></span></span>'+
+      '<span><span class="nm">'+t.n+'</span><span class="sub">'+t.mode+' mode</span></span></button>';
+  }).join('');
+}
+el('themeList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-theme]'); if(!b)return;
+  state.theme=b.getAttribute('data-theme'); applyTheme(); save(); renderThemes(); toast('Look changed');
+});
+el('btnTheme').addEventListener('click',function(){ renderThemes(); sheet('sheetTheme'); });
+
+/* ---------- tabs ---------- */
+function go(tab){
+  state.tab=tab; save();
+  ['setup','now','plan','beds','harvest','seeds','print'].forEach(function(t){
+    var v=el('v-'+t); if(!v)return;
+    v.classList.toggle('on',t===tab);
+    if(t!=='setup'){ v.setAttribute('role','tabpanel'); v.setAttribute('aria-hidden',t===tab?'false':'true'); }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'),function(b){
+    b.setAttribute('aria-selected',b.getAttribute('data-tab')===tab?'true':'false');
+  });
+  window.scrollTo({top:0,behavior:'instant'in document.body.style?'instant':'auto'});
+  render();
+}
+Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'),function(b){
+  b.addEventListener('click',function(){ if(!state.setup){ toast('Add your frost dates first'); return; } go(b.getAttribute('data-tab')); });
+});
+
+/* ---------- setup ---------- */
+function fillRegions(sel){
+  sel.innerHTML=REGIONS.map(function(r){return '<option value="'+r.id+'">'+esc(r.n)+'</option>';}).join('');
+}
+function applyRegion(id,lastEl,firstEl){
+  var r=REGIONS.filter(function(x){return x.id===id;})[0];
+  if(!r||!r.lf)return;
+  var lf=regionDate(r.lf), ff=regionDate(r.ff,lf);
+  lastEl.value=iso(lf); firstEl.value=iso(ff);
+}
+fillRegions(el('regionSel')); fillRegions(el('setRegion'));
+el('regionSel').addEventListener('change',function(){ applyRegion(this.value,el('lastFrost'),el('firstFrost')); });
+el('setRegion').addEventListener('change',function(){
+  if(this.value==='custom')return;
+  applyRegion(this.value,el('setLast'),el('setFirst'));
+  state.region=this.value; toast('Dates updated from the region');
+});
+function segWire(id,cb){
+  var s=el(id); if(!s)return;
+  s.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-u]'); if(!b)return;
+    Array.prototype.forEach.call(s.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+    cb(b.getAttribute('data-u'));
+  });
+}
+segWire('unitSeg',function(u){ state.units=u; });
+segWire('unitSeg2',function(u){ state.units=u; save(); render(); });
+el('btnFinishSetup').addEventListener('click',function(){
+  var lf=el('lastFrost').value, ff=el('firstFrost').value;
+  if(!lf||!ff){ el('setupMsg').innerHTML='<div class="banner warn">Please set both dates. If you are not sure, pick the closest region above and I will fill them in.</div>'; return; }
+  state.lf=lf; state.ff=ff; state.region=el('regionSel').value; state.setup=true;
+  if(!state.beds.length) state.beds=[{id:uid(),name:'My first bed',w:4,h:4,cells:{}}];
+  save(); go('plan'); toast('Your garden year is ready');
+});
+
+/* ---------- render: this week ---------- */
+function seasonPhase(){
+  var s=season(); if(!s)return '';
+  var t=today();
+  if(t<addD(s.lf,-42)) return 'Planning time';
+  if(t<s.lf) return 'Sowing indoors';
+  if(t<addD(s.lf,42)) return 'Planting out';
+  if(t<addD(s.ff,-42)) return 'Growing and picking';
+  if(t<s.ff) return 'Last harvests';
+  return 'Season over, plan the next';
+}
+function renderSeasonBar(){
+  var s=season(); if(!s)return;
+  var start=addD(s.lf,-77), end=addD(s.ff,49), span=dayDiff(end,start);
+  function pc(d){ return Math.max(0,Math.min(100,dayDiff(d,start)/span*100)); }
+  var h='<div class="frostzone" style="left:0;width:'+pc(s.lf)+'%"></div>';
+  h+='<div class="growzone" style="left:'+pc(s.lf)+'%;width:'+(pc(s.ff)-pc(s.lf))+'%"></div>';
+  h+='<div class="frostzone" style="left:'+pc(s.ff)+'%;right:0"></div>';
+  var cur=new Date(start.getFullYear(),start.getMonth(),1);
+  while(cur<end){
+    var p=pc(cur);
+    if(p>1&&p<99){ h+='<div class="mk" style="left:'+p+'%"></div><div class="lbl" style="left:'+p+'%">'+cur.toLocaleDateString(undefined,{month:'short'})+'</div>'; }
+    cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);
+  }
+  var t=today();
+  if(t>=start&&t<=end) h+='<div class="today" style="left:'+pc(t)+'%"></div>';
+  el('seasonBar').innerHTML=h;
+}
+function taskRow(t,done){
+  var c=CB[t.cropId];
+  return '<div class="task'+(done?' done':'')+'">'+
+    '<label class="cbwrap"><input type="checkbox" data-task="'+esc(t.id)+'"'+(done?' checked':'')+'>'+
+    '<span><span class="tt">'+(c?c.e+' ':'')+esc(t.label)+'</span>'+
+    '<span class="meta">'+fmtLong(t.date)+(t.note?' ✦ '+esc(t.note):'')+'</span></span></label>'+
+    '</div>';
+}
+function renderNow(){
+  var s=season(); if(!s)return;
+  el('nowDate').textContent=fmtFull(today());
+  el('seasonPill').textContent=seasonPhase();
+  renderSeasonBar();
+  var daysToFF=dayDiff(s.ff,today()), daysToLF=dayDiff(s.lf,today());
+  var note='';
+  if(daysToLF>0) note='<span class="tag">Last frost in '+daysToLF+' days</span>';
+  else if(daysToFF>0) note='<span class="tag">'+daysToFF+' days of growing left</span>';
+  else note='<span class="tag">Next season starts soon</span>';
+  note+='<span class="tag">Season length '+s.len+' days</span>';
+  el('frostNote').innerHTML=note;
+
+  var all=allTasks(), t=today(), soonEdge=addD(t,8);
+  var due=all.filter(function(x){ return x.date<soonEdge && !state.done[x.id]; });
+  var soon=all.filter(function(x){ return x.date>=soonEdge && !state.done[x.id]; }).slice(0,6);
+  var doneRecent=all.filter(function(x){ return state.done[x.id] && x.date<soonEdge; }).slice(-4);
+
+  el('dueCount').textContent=due.length?due.length+' to do':'all clear';
+  if(!state.plan.length){
+    el('tasksDue').innerHTML='<div class="empty"><span class="big">🌱</span><b>Nothing planned yet</b><p class="small">Add a few crops and your jobs appear here on the right dates.</p><button class="btn" data-goto="plan">Go to my plan</button></div>';
+  }else if(!due.length){
+    el('tasksDue').innerHTML='<div class="empty"><span class="big">☕</span><b>Nothing due this week</b><p class="small">Have a cup of tea. The next job is below.</p></div>'+
+      (doneRecent.length?doneRecent.map(function(x){return taskRow(x,true);}).join(''):'');
+  }else{
+    el('tasksDue').innerHTML=due.map(function(x){return taskRow(x,false);}).join('')+
+      (doneRecent.length?'<p class="xs muted" style="margin:12px 0 6px">Already done</p>'+doneRecent.map(function(x){return taskRow(x,true);}).join(''):'');
+  }
+  el('tasksSoon').innerHTML=soon.length?soon.map(function(x){
+    var c=CB[x.cropId];
+    return '<div class="spread" style="padding:7px 0;border-bottom:1px solid var(--line)"><span class="small">'+(c?c.e+' ':'')+esc(x.label)+'</span><span class="xs muted">'+fmt(x.date)+'</span></div>';
+  }).join(''):'<p class="small muted">Nothing else scheduled this season.</p>';
+
+  renderSowNow();
+
+  var ready=state.plan.map(function(it){
+    var c=CB[it.cropId]; if(!c)return null; var d=cropDates(c,it); if(!d||!d.pick)return null;
+    if(t>=d.pick&&t<=d.pickEnd) return {c:c,it:it,d:d};
+    return null;
+  }).filter(Boolean);
+  el('readyList').innerHTML=ready.length?ready.map(function(r){
+    return '<div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)">'+
+      '<span class="small"><b>'+r.c.e+' '+esc(r.c.n)+'</b>'+(r.it.variety?' <span class="muted">'+esc(r.it.variety)+'</span>':'')+'</span>'+
+      '<button class="btn sm sec" data-logharvest="'+r.c.id+'">Log a pick</button></div>';
+  }).join(''):'<p class="small muted">Nothing is in its picking window today. The harvest bars on the Plan tab show when each one opens.</p>';
+}
+
+function renderSowNow(){
+  var box=el('sowNowList'); if(!box)return;
+  var list=sowableNow();
+  el('sowNowCount').textContent=list.length?list.length+' crops':'none this week';
+  if(!list.length){
+    var nx=nextSowDate();
+    el('sowNowLead').textContent=nx
+      ? 'Nothing can go in this week. Your next sowing window opens on '+fmtFull(nx.d)+' with '+nx.c.n.toLowerCase()+'.'
+      : 'Nothing can go in this week.';
+    box.innerHTML='';
+    return;
+  }
+  var tight=list[0];
+  el('sowNowLead').textContent='These still have time to finish before your first frost on '+fmt(parseD(state.ff))+'. '+
+    tight.c.n+' is the tightest, with '+tight.left+' days left to get it started.';
+  var groups=[['indoors','Start indoors'],['outside','Sow outside'],['plant','Plant now']];
+  var show=state.sowAll?999:4;
+  var html='';
+  groups.forEach(function(g){
+    var items=list.filter(function(r){ return r.w.how===g[0]; });
+    if(!items.length)return;
+    html+='<p class="xs muted" style="margin:10px 0 5px">'+g[1]+'</p><div class="row tight">'+
+      items.slice(0,show).map(function(r){
+        return '<button class="pill'+(r.left<21?' warn':'')+'" data-sow="'+r.c.id+'">'+
+          r.c.e+' '+esc(r.c.n)+' <span class="muted">'+r.left+'d</span>'+(r.have?' ✓':'')+'</button>';
+      }).join('')+
+      (items.length>show?'<span class="tag">+'+(items.length-show)+'</span>':'')+
+      '</div>';
+  });
+  html+='<div class="row tight" style="margin-top:10px">'+
+    (list.length>4?'<button class="btn sm ghost" id="sowToggle">'+(state.sowAll?'Show fewer':'Show all '+list.length)+'</button>':'')+
+    '</div>'+
+    '<p class="xs muted" style="margin:6px 0 0">The number is days left to start it. A tick means it is already in your plan.</p>';
+  box.innerHTML=html;
+  var tg=el('sowToggle');
+  if(tg) tg.addEventListener('click',function(){ state.sowAll=!state.sowAll; save(); renderSowNow(); });
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-sow]'); if(!b)return;
+  openDetail(b.getAttribute('data-sow'));
+});
+
+/* ---------- ready made plans ---------- */
+function renderStarters(){
+  el('starterList').innerHTML=STARTERS.map(function(st){
+    var crops={},order=[];
+    Object.keys(st.cells).forEach(function(k){ var id=st.cells[k]; if(!crops[id]){crops[id]=1;order.push(id);} });
+    var names=order.map(function(id){ return CB[id]?CB[id].e+' '+CB[id].n:''; }).filter(Boolean);
+    return '<div class="card flat" style="margin-bottom:10px">'+
+      '<div class="spread" style="align-items:flex-start"><div style="min-width:0">'+
+      '<h3 style="margin:0">'+st.e+' '+esc(st.n)+'</h3>'+
+      '<p class="small muted" style="margin:2px 0 6px">'+esc(st.d)+'</p>'+
+      '<p class="xs" style="margin:0">'+esc(names.join(', '))+'</p></div></div>'+
+      '<button class="btn sm wide" data-starter="'+st.id+'" style="margin-top:10px">Use this plan</button></div>';
+  }).join('');
+}
+function applyStarter(id){
+  var st=STARTERS.filter(function(x){return x.id===id;})[0]; if(!st)return;
+  var have={}; state.plan.forEach(function(p){have[p.cropId]=1;});
+  var added=0;
+  var order=[];
+  Object.keys(st.cells).forEach(function(k){ var c=st.cells[k]; if(order.indexOf(c)<0) order.push(c); });
+  order.forEach(function(cid){
+    if(have[cid]||!CB[cid])return;
+    state.plan.push({id:uid(),cropId:cid,variety:''}); have[cid]=1; added++;
+  });
+  var name=st.bedName,n=2;
+  while(state.beds.filter(function(b){return b.name===name;}).length){ name=st.bedName+' '+n; n++; }
+  var bed={id:uid(),name:name,w:st.w,h:st.h,cells:{}};
+  Object.keys(st.cells).forEach(function(k){
+    var c=CB[st.cells[k]]; if(!c)return;
+    bed.cells[k]={cropId:c.id,count:c.per,hist:[]};
+  });
+  state.beds.push(bed);
+  save(); closeSheet(); go('plan');
+  toast(added?added+' crops and a '+st.w+' by '+st.h+' bed added':'Bed added, those crops were already in your plan');
+  burst();
+}
+el('starterList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-starter]'); if(!b)return;
+  applyStarter(b.getAttribute('data-starter'));
+});
+function openStarters(){ renderStarters(); sheet('sheetStarter'); }
+el('btnStarter').addEventListener('click',openStarters);
+el('btnStarter2').addEventListener('click',openStarters);
+
+/* ---------- render: plan ---------- */
+function renderTimeline(){
+  var s=season(); if(!s)return;
+  var start=addD(s.lf,-77), end=addD(s.ff,49), span=dayDiff(end,start);
+  function pc(d){ return Math.max(0,Math.min(100,dayDiff(d,start)/span*100)); }
+  var rows=state.plan.map(function(it){
+    var c=CB[it.cropId]; if(!c)return ''; var d=cropDates(c,it); if(!d)return '';
+    var h='';
+    if(d.indoor&&d.out) h+='<div class="tlseg indoor" style="left:'+pc(d.indoor)+'%;width:'+Math.max(1.2,pc(d.out)-pc(d.indoor))+'%"></div>';
+    if(d.inGround&&d.pick) h+='<div class="tlseg ground" style="left:'+pc(d.inGround)+'%;width:'+Math.max(1.2,pc(d.pick)-pc(d.inGround))+'%"></div>';
+    if(d.pick&&d.pickEnd) h+='<div class="tlseg pick" style="left:'+pc(d.pick)+'%;width:'+Math.max(1.2,pc(d.pickEnd)-pc(d.pick))+'%"></div>';
+    var t=today(); if(t>=start&&t<=end) h+='<div class="tlnow" style="left:'+pc(t)+'%"></div>';
+    return '<div class="tlrow"><div class="tlname">'+c.e+' '+esc(c.n)+'</div><div class="tltrack">'+h+'</div></div>';
+  }).join('');
+  var sc='',cur=new Date(start.getFullYear(),start.getMonth(),1),mi=0;
+  var months=Math.round(span/30.4), every=(months>9&&window.innerWidth<700)?2:1;
+  while(cur<end){
+    var p=pc(cur);
+    if(p>2&&p<98){
+      sc+='<i style="left:'+p+'%"></i>';
+      if(mi%every===0) sc+='<span style="left:'+p+'%">'+cur.toLocaleDateString(undefined,{month:'short'})+'</span>';
+    }
+    mi++; cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);
+  }
+  el('timeline').innerHTML=rows?('<div class="tlscale"><div></div><div class="sc">'+sc+'</div></div>'+rows):'<p class="small muted">Add crops to see your season.</p>';
+}
+function planCard(it){
+  var c=CB[it.cropId]; if(!c)return '';
+  var d=cropDates(c,it), s=season();
+  var lines=[];
+  if(d.indoor) lines.push(['Sow indoors',fmt(d.indoor)]);
+  if(d.out&&c.si>0) lines.push(['Plant outside',fmt(d.out)]);
+  if(d.direct) lines.push([c.autumn?'Plant':'Sow outside',fmt(d.direct)]);
+  if(c.perennial&&d.out&&c.si===0) lines.push(['Plant',fmt(d.out)]);
+  if(d.pick) lines.push(['Pick from',fmt(d.pick)+' to '+fmt(d.pickEnd)]);
+  var warn='';
+  if(d.risk>0) warn='<div class="banner warn small" style="margin:10px 0 0">Your season may be about '+d.risk+' days too short for this outside. Start it indoors earlier, pick a faster variety, or grow it under cover.</div>';
+  var succ=succSowings(c,it);
+  var mates=(c.comp||[]).slice(0,4).map(function(x){return CB[x]?CB[x].e+' '+CB[x].n:'';}).filter(Boolean).join(', ');
+  var foes=(c.avoid||[]).slice(0,4).map(function(x){return CB[x]?CB[x].n:'';}).filter(Boolean).join(', ');
+  return '<div class="card"><div class="cardhead">'+
+    '<div><h3 style="margin:0">'+c.e+' '+esc(c.n)+'</h3>'+
+    (it.variety?'<p class="small muted" style="margin:0">'+esc(it.variety)+'</p>':'')+
+    '<div class="row tight" style="margin-top:6px">'+
+      '<span class="tag">'+FAMILIES[c.fam].n+'</span>'+
+      '<span class="tag">'+c.per+' per '+sqLabel()+'</span>'+
+      (c.dtm?'<span class="tag">'+c.dtm+' days to pick</span>':'<span class="tag">comes back each year</span>')+
+      (succ.length?'<span class="tag">'+succ.length+' repeat sowings</span>':'')+
+      (d.custom?'<span class="pill ok">your dates</span>':'')+
+      (c.own?'<span class="tag">your crop</span>':'')+
+    '</div></div>'+
+    '<button class="iconbtn" data-delplan="'+it.id+'" aria-label="Remove '+esc(c.n)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
+    '</div>'+
+    '<table class="simple" style="margin-top:10px">'+lines.map(function(l){return '<tr><th style="width:42%">'+l[0]+'</th><td>'+l[1]+'</td></tr>';}).join('')+'</table>'+
+    '<button class="btn sm ghost" data-dates="'+it.id+'" style="margin-top:10px">'+(d.custom?'Edit your dates':'Set your own dates')+'</button>'+
+    (succ.length?'<p class="xs muted" style="margin:8px 0 0">Repeat sowings: '+succ.map(fmt).join(', ')+'</p>':'')+
+    (mates?'<p class="xs" style="margin:8px 0 0"><b>Good neighbours:</b> '+esc(mates)+'</p>':'')+
+    (foes?'<p class="xs" style="margin:2px 0 0"><b>Keep apart from:</b> '+esc(foes)+'</p>':'')+
+    '<p class="xs muted" style="margin:8px 0 0">'+esc(c.tip)+'</p>'+
+    warn+'</div>';
+}
+function renderPlan(){
+  el('planCount').textContent=state.plan.length+(state.plan.length===1?' crop':' crops');
+  el('planEmptyCard').style.display=state.plan.length?'none':'block';
+  el('timelineCard').style.display=state.plan.length?'block':'none';
+  renderTimeline();
+  el('planList').innerHTML=state.plan.map(planCard).join('');
+}
+
+/* ---------- crop picker ---------- */
+var pickerCat='all',pickerQ='';
+function renderFilters(){
+  el('cropFilters').innerHTML=CATS.map(function(c){
+    return '<button class="pill" data-cat="'+c.id+'" style="'+(pickerCat===c.id?'background:var(--accent);color:var(--onaccent)':'')+'">'+c.n+'</button>';
+  }).join('');
+}
+function renderPicker(){
+  var q=pickerQ.toLowerCase();
+  var list=allCropList().filter(function(c){
+    if(pickerCat!=='all'&&c.cat!==pickerCat)return false;
+    if(q&&c.n.toLowerCase().indexOf(q)<0)return false;
+    return true;
+  });
+  var have={}; state.plan.forEach(function(p){have[p.cropId]=1;});
+  el('cropPicker').innerHTML=list.length?list.map(function(c){
+    var d=cropDates(c);
+    var sub=c.perennial?'Plant once, comes back':(d&&d.indoor?'Start indoors '+fmt(d.indoor):(d&&d.direct?'Sow outside '+fmt(d.direct):''));
+    return '<button class="crop'+(have[c.id]?' added':'')+'" data-crop="'+c.id+'">'+
+      '<span class="ic">'+c.e+'</span><span><span class="nm">'+esc(c.n)+(have[c.id]?' ✓':'')+(c.own?' <span class="tag">yours</span>':'')+'</span>'+
+      '<span class="sub">'+esc(sub)+'</span></span></button>';
+  }).join(''):'<p class="small muted">Nothing matches that. Try a shorter word.</p>';
+}
+el('cropSearch').addEventListener('input',function(){ pickerQ=this.value; renderPicker(); });
+el('cropFilters').addEventListener('click',function(e){
+  var b=e.target.closest('[data-cat]'); if(!b)return;
+  pickerCat=b.getAttribute('data-cat'); renderFilters(); renderPicker();
+});
+function openPicker(){ pickerQ=''; el('cropSearch').value=''; renderFilters(); renderPicker(); sheet('sheetCrop'); }
+el('btnAddCrop').addEventListener('click',openPicker);
+el('btnAddCrop2').addEventListener('click',openPicker);
+
+var detailCrop=null;
+el('cropPicker').addEventListener('click',function(e){
+  var b=e.target.closest('[data-crop]'); if(!b)return;
+  openDetail(b.getAttribute('data-crop'));
+});
+function openDetail(id){
+  var c=CB[id]; if(!c)return; detailCrop=c;
+  var d=cropDates(c);
+  el('cdTitle').textContent=c.e+' '+c.n;
+  el('cdSub').textContent=FAMILIES[c.fam].n+' ✦ '+c.per+' per '+sqLabel();
+  var rows=[];
+  if(d.indoor) rows.push(['Sow indoors',fmtFull(d.indoor),c.si+' weeks before your last frost']);
+  if(d.out&&c.si>0) rows.push(['Plant outside',fmtFull(d.out),(c.tp<0?Math.abs(c.tp)+' weeks before':c.tp===0?'at':c.tp+' weeks after')+' your last frost']);
+  if(d.direct) rows.push([c.autumn?'Plant':'Sow outside',fmtFull(d.direct),c.autumn?'before winter':(c.ds<0?Math.abs(c.ds)+' weeks before':c.ds===0?'at':c.ds+' weeks after')+' your last frost']);
+  if(d.pick) rows.push(['Picking',fmt(d.pick)+' to '+fmt(d.pickEnd),c.dtm?c.dtm+' days in the ground':'once established']);
+  var mates=(c.comp||[]).map(function(x){return CB[x]?'<span class="pill ok">'+CB[x].e+' '+CB[x].n+'</span>':'';}).join('');
+  var foes=(c.avoid||[]).map(function(x){return CB[x]?'<span class="pill bad">'+CB[x].n+'</span>':'';}).join('');
+  el('cdBody').innerHTML=
+    '<table class="simple">'+rows.map(function(r){return '<tr><th style="width:34%">'+r[0]+'</th><td><b>'+r[1]+'</b><br><span class="xs muted">'+r[2]+'</span></td></tr>';}).join('')+'</table>'+
+    (d.risk>0?'<div class="banner warn small" style="margin-top:10px">Your frost dates leave about '+d.risk+' days too few for this one outside. It can still work under cover or from an earlier indoor sowing.</div>':'')+
+    (c.succ?'<p class="small" style="margin-top:10px"><b>Sow again every '+c.succ+' days</b> for a steady supply. I will add those dates for you.</p>':'')+
+    (mates?'<p class="small" style="margin-top:10px"><b>Grows well beside</b></p><div class="row tight">'+mates+'</div>':'')+
+    (foes?'<p class="small" style="margin-top:10px"><b>Keep away from</b></p><div class="row tight">'+foes+'</div>':'')+
+    '<p class="small muted" style="margin-top:12px">'+esc(c.tip)+'</p>'+
+    '<div class="field" style="margin-top:12px"><label class="fl" for="cdVar">Variety on your packet (optional)</label><input type="text" id="cdVar" placeholder="e.g. Sungold"></div>';
+  if(c.own){
+    el('cdBody').insertAdjacentHTML('beforeend','<button class="btn sec wide" id="cdEditOwn" style="margin-top:4px">Edit this crop</button>');
+    var ce=el('cdEditOwn'); if(ce) ce.addEventListener('click',function(){ openCustom(c.id); });
+  }
+  var have=state.plan.filter(function(p){return p.cropId===c.id;}).length;
+  el('cdAdd').textContent=have?'Add another one':'Add to my plan';
+  sheet('sheetCropDetail');
+}
+el('cdAdd').addEventListener('click',function(){
+  if(!detailCrop)return;
+  var v=el('cdVar')?el('cdVar').value.trim():'';
+  state.plan.push({id:uid(),cropId:detailCrop.id,variety:v});
+  save(); closeSheet(); render(); toast(detailCrop.n+' added with its dates'); burst();
+});
+
+/* ---------- your own crops ---------- */
+var EMOJI=['🌱','🌿','🍀','🥬','🥦','🥕','🧅','🧄','🌽','🥔','🍅','🫑','🌶️','🍆','🥒','🎃','🍓','🫐','🍇','🍐','🌸','🌼','🌻','🌺','🫘','🫛','🍈','🍋'];
+var cuEmoji='🌱', cuMethod='indoor', cuEditId=null;
+function renderEmoji(){
+  el('cuEmoji').innerHTML=EMOJI.map(function(e){
+    return '<button type="button" class="iconbtn" data-em="'+e+'" style="font-size:19px;'+(cuEmoji===e?'border-color:var(--accent);background:var(--accent-soft)':'')+'">'+e+'</button>';
+  }).join('');
+}
+el('cuEmoji').addEventListener('click',function(e){
+  var b=e.target.closest('[data-em]'); if(!b)return;
+  cuEmoji=b.getAttribute('data-em'); renderEmoji(); cuPreview();
+});
+function setMethod(m){
+  cuMethod=m;
+  Array.prototype.forEach.call(el('cuMethod').querySelectorAll('button'),function(b){
+    b.setAttribute('aria-pressed',b.getAttribute('data-m')===m?'true':'false');
+  });
+  el('cuIndoorFields').style.display=m==='indoor'?'block':'none';
+  el('cuDirectFields').style.display=m==='direct'?'block':'none';
+  el('cuPerFields').style.display=m==='per'?'block':'none';
+  el('cuGrowFields').style.display=m==='per'?'none':'grid';
+  cuPreview();
+}
+el('cuMethod').addEventListener('click',function(e){
+  var b=e.target.closest('[data-m]'); if(!b)return; setMethod(b.getAttribute('data-m'));
+});
+function cuRead(){
+  var si=cuMethod==='indoor'?Math.max(0,+el('cuSi').value||0):0;
+  var tp=cuMethod==='indoor'?(+el('cuTp').value||0):(cuMethod==='per'?(+el('cuPerTp').value||0):0);
+  var ds=cuMethod==='direct'?(+el('cuDs').value||0):null;
+  return {
+    id:cuEditId||('own_'+uid()), own:true,
+    n:(el('cuName').value||'').trim(), e:cuEmoji,
+    cat:el('cuCat').value, fam:el('cuFam').value,
+    per:Math.max(1,+el('cuPer').value||1),
+    si:si, tp:tp, ds:ds,
+    dtm:cuMethod==='per'?0:Math.max(0,+el('cuDtm').value||60),
+    win:Math.max(1,+el('cuWin').value||30),
+    hardy:el('cuHardy').value,
+    succ:Math.max(0,+el('cuSucc').value||0),
+    via:Math.max(0,+el('cuVia').value||0),
+    px:0, perennial:cuMethod==='per',
+    comp:[], avoid:[],
+    tip:(el('cuTip').value||'').trim()||'Your own crop, with the dates you set.'
+  };
+}
+function cuPreview(){
+  var c=cuRead(); if(!c.n){ el('cuPreview').style.display='none'; return; }
+  var d=cropDates(c);
+  if(!d){ el('cuPreview').style.display='none'; return; }
+  var bits=[];
+  if(d.indoor) bits.push('sow indoors '+fmt(d.indoor));
+  if(d.direct) bits.push('sow outside '+fmt(d.direct));
+  if(d.out&&c.si>0) bits.push('plant out '+fmt(d.out));
+  if(d.out&&c.perennial) bits.push('plant '+fmt(d.out));
+  if(d.pick) bits.push('pick from '+fmt(d.pick));
+  el('cuPreview').style.display='block';
+  el('cuPreview').innerHTML='<b>'+c.e+' '+esc(c.n)+'</b><br>With your frost dates that means: '+esc(bits.join(', '))+'.'+
+    (d.risk>0?'<br>Heads up, that is about '+d.risk+' days past your first frost.':'');
+}
+['cuName','cuSi','cuTp','cuDs','cuPerTp','cuDtm','cuWin','cuPer','cuSucc','cuHardy','cuFam','cuCat','cuVia'].forEach(function(id){
+  var e=el(id); if(e){ e.addEventListener('input',cuPreview); e.addEventListener('change',cuPreview); }
+});
+function openCustom(editId){
+  el('cuFam').innerHTML=Object.keys(FAMILIES).map(function(k){return '<option value="'+k+'">'+esc(FAMILIES[k].n)+'</option>';}).join('');
+  el('cuCat').innerHTML=CATS.filter(function(c){return c.id!=='all';}).map(function(c){return '<option value="'+c.id+'">'+esc(c.n)+'</option>';}).join('');
+  cuEditId=editId||null;
+  var c=editId?CB[editId]:null;
+  el('cuTitle').textContent=c?'Edit your crop':'Add your own crop';
+  el('cuDelete').style.display=c?'inline-flex':'none';
+  el('cuMsg').innerHTML='';
+  if(c){
+    el('cuName').value=c.n; cuEmoji=c.e; el('cuFam').value=c.fam; el('cuCat').value=c.cat;
+    el('cuPer').value=c.per; el('cuDtm').value=c.dtm||60; el('cuWin').value=c.win||30;
+    el('cuHardy').value=c.hardy||'tender'; el('cuSucc').value=c.succ||0; el('cuVia').value=c.via||0;
+    el('cuTip').value=c.tip||'';
+    if(c.perennial){ el('cuPerTp').value=c.tp||0; setMethod('per'); }
+    else if(c.si>0){ el('cuSi').value=c.si; el('cuTp').value=c.tp; setMethod('indoor'); }
+    else { el('cuDs').value=c.ds||0; setMethod('direct'); }
+  }else{
+    el('cuName').value=''; cuEmoji='🌱'; el('cuPer').value=1; el('cuDtm').value=60; el('cuWin').value=30;
+    el('cuHardy').value='tender'; el('cuSucc').value=0; el('cuVia').value=3; el('cuTip').value='';
+    el('cuSi').value=6; el('cuTp').value=1; el('cuDs').value=0; el('cuPerTp').value=-2;
+    el('cuCat').value='fruiting'; el('cuFam').value='oth';
+    setMethod('indoor');
+  }
+  renderEmoji(); cuPreview(); sheet('sheetCustom');
+}
+el('btnCustomCrop').addEventListener('click',function(){ openCustom(); });
+el('cuSave').addEventListener('click',function(){
+  var c=cuRead();
+  if(!c.n){ el('cuMsg').innerHTML='<div class="banner warn small">Give your crop a name first.</div>'; el('cuName').focus(); return; }
+  state.customCrops=state.customCrops||[];
+  if(cuEditId){
+    for(var i=0;i<state.customCrops.length;i++){ if(state.customCrops[i].id===cuEditId) state.customCrops[i]=c; }
+  }else{
+    state.customCrops.push(c);
+  }
+  rebuildCB(); save(); closeSheet(); renderPicker(); render();
+  toast(cuEditId?'Crop updated':c.n+' added to your crop list'); burst();
+});
+el('cuDelete').addEventListener('click',function(){
+  if(!cuEditId)return;
+  var used=state.plan.filter(function(p){return p.cropId===cuEditId;}).length;
+  if(used&&!confirm('This crop is in your plan '+used+' time'+(used>1?'s':'')+'. Deleting it removes those too. Continue?'))return;
+  state.customCrops=(state.customCrops||[]).filter(function(x){return x.id!==cuEditId;});
+  state.plan=state.plan.filter(function(p){return p.cropId!==cuEditId;});
+  state.beds.forEach(function(b){ Object.keys(b.cells).forEach(function(k){ if(b.cells[k].cropId===cuEditId) delete b.cells[k]; }); });
+  rebuildCB(); save(); closeSheet(); renderPicker(); render(); toast('Crop deleted');
+});
+
+/* ---------- your own dates ---------- */
+var dtItem=null;
+function openDates(itemId){
+  dtItem=state.plan.filter(function(x){return x.id===itemId;})[0]; if(!dtItem)return;
+  var c=CB[dtItem.cropId]; if(!c)return;
+  var d=cropDates(c,dtItem), base=cropDates(c,{});
+  el('sdtSub').textContent=c.e+' '+c.n+(dtItem.variety?' ✦ '+dtItem.variety:'');
+  var rows=[];
+  if(base.indoor||d.indoor) rows.push(['indoor','Sow indoors',d.indoor,base.indoor]);
+  if(base.out||d.out) rows.push(['out',c.perennial?'Plant':'Plant outside',d.out,base.out]);
+  if(base.direct||d.direct) rows.push(['direct',c.autumn?'Plant':'Sow outside',d.direct,base.direct]);
+  rows.push(['pick','First pick',d.pick,base.pick]);
+  rows.push(['pickEnd','Picking ends',d.pickEnd,base.pickEnd]);
+  el('sdtBody').innerHTML=rows.map(function(r){
+    var isOwn=!!(dtItem.ov&&dtItem.ov[r[0]]);
+    return '<div class="field"><label class="fl" for="dt_'+r[0]+'">'+r[1]+(isOwn?' <span class="pill ok">your date</span>':'')+'</label>'+
+      '<input type="date" id="dt_'+r[0]+'" data-k="'+r[0]+'" value="'+(r[2]?iso(r[2]):'')+'">'+
+      '<div class="xs muted" style="margin-top:4px">Worked out as '+(r[3]?fmtFull(r[3]):'not set')+'</div></div>';
+  }).join('');
+  sheet('sheetDates');
+}
+el('sdtSave').addEventListener('click',function(){
+  if(!dtItem)return;
+  var c=CB[dtItem.cropId],base=cropDates(c,{}),ov={};
+  var got={};
+  Array.prototype.forEach.call(el('sdtBody').querySelectorAll('input[data-k]'),function(inp){
+    if(inp.value) got[inp.getAttribute('data-k')]=parseD(inp.value);
+  });
+  var order=[['indoor','out'],['indoor','direct'],['out','pick'],['direct','pick'],['pick','pickEnd']];
+  var names={indoor:'Sow indoors',out:'Plant outside',direct:'Sow outside',pick:'First pick',pickEnd:'Picking ends'};
+  for(var i=0;i<order.length;i++){
+    var a=got[order[i][0]],b=got[order[i][1]];
+    if(a&&b&&b<a){ toast(names[order[i][1]]+' cannot come before '+names[order[i][0]].toLowerCase()); return; }
+  }
+  Array.prototype.forEach.call(el('sdtBody').querySelectorAll('input[data-k]'),function(inp){
+    var k=inp.getAttribute('data-k'),v=inp.value;
+    if(!v)return;
+    var b=base[k];
+    if(!b||iso(b)!==v) ov[k]=v;   /* only store what really differs from the calculated date */
+  });
+  if(Object.keys(ov).length) dtItem.ov=ov; else delete dtItem.ov;
+  save(); closeSheet(); render();
+  toast(Object.keys(ov).length?'Your dates are saved and used everywhere':'Back to the calculated dates');
+});
+el('sdtReset').addEventListener('click',function(){
+  if(!dtItem)return;
+  delete dtItem.ov; save(); closeSheet(); render(); toast('Back to the dates from your frost dates');
+});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-dates]'); if(b) openDates(b.getAttribute('data-dates'));
+});
+
+/* ---------- beds ---------- */
+function neighbourWarn(bed,r,c,cropId){
+  var crop=CB[cropId]; if(!crop)return null;
+  var dirs=[[-1,0],[1,0],[0,-1],[0,1]],bad=[];
+  dirs.forEach(function(d){
+    var cell=bed.cells[(r+d[0])+','+(c+d[1])]; if(!cell)return;
+    var o=CB[cell.cropId]; if(!o)return;
+    var clash=(crop.avoid||[]).indexOf(o.id)>-1||(o.avoid||[]).indexOf(crop.id)>-1;
+    if(clash&&bad.indexOf(o.n)<0) bad.push(o.n);
+  });
+  return bad.length?bad:null;
+}
+function rotationWarn(cell,cropId){
+  var crop=CB[cropId]; if(!crop||!cell||!cell.hist)return null;
+  var y=today().getFullYear(),hits=[];
+  cell.hist.forEach(function(h){
+    if(h.fam===crop.fam&&y-h.year<=2) hits.push(h.year);
+  });
+  return hits.length?hits:null;
+}
+function renderBeds(){
+  if(!state.beds.length){
+    el('bedsWrap').innerHTML='<div class="card"><div class="empty"><span class="big">🪴</span><b>No beds yet</b><p class="small">A bed can be a raised bed, a border or a few pots. Squares keep the spacing honest.</p><button class="btn" id="bedFirst">Make my first bed</button></div></div>';
+    var bf=el('bedFirst'); if(bf) bf.addEventListener('click',openBedSheet);
+    return;
+  }
+  el('bedsWrap').innerHTML=state.beds.map(function(b){
+    var filled=0,sq='';
+    for(var r=0;r<b.h;r++){
+      for(var c=0;c<b.w;c++){
+        var k=r+','+c,cell=b.cells[k],inner='',cls='sq';
+        if(cell&&CB[cell.cropId]){
+          var cr=CB[cell.cropId];filled++;cls+=' filled';
+          var prog=0;
+          if(cell.planted&&cr.dtm){ prog=Math.max(0,Math.min(1,dayDiff(today(),parseD(cell.planted))/cr.dtm)); }
+          inner='<span class="em plantart">'+cr.e+'</span>'+
+            (cell.count>1?'<span class="cnt">'+cell.count+'</span>':'')+
+            (prog>0?'<span class="ring" style="width:'+(prog*100).toFixed(0)+'%"></span>':'');
+          if(neighbourWarn(b,r,c,cell.cropId)) cls+=' warnmate';
+        }else{ inner='<span class="em" style="opacity:.3">+</span>'; }
+        sq+='<button class="'+cls+'" data-bed="'+b.id+'" data-r="'+r+'" data-c="'+c+'" aria-label="Square row '+(r+1)+' column '+(c+1)+'">'+inner+'</button>';
+      }
+    }
+    var warnCount=0;  /* count each pair once, not once from each side */
+    for(var rr=0;rr<b.h;rr++)for(var cc=0;cc<b.w;cc++){
+      var cl=b.cells[rr+','+cc]; if(!cl||!CB[cl.cropId])continue;
+      [[0,1],[1,0]].forEach(function(dd){
+        var nb=b.cells[(rr+dd[0])+','+(cc+dd[1])]; if(!nb||!CB[nb.cropId])return;
+        var A=CB[cl.cropId],B=CB[nb.cropId];
+        if((A.avoid||[]).indexOf(B.id)>-1||(B.avoid||[]).indexOf(A.id)>-1) warnCount++;
+      });
+    }
+    return '<div class="card"><div class="bedhead">'+
+      '<div><h3 style="margin:0">'+esc(b.name)+'</h3><span class="xs muted">'+b.w+' by '+b.h+' squares ✦ '+bedSizeText(b.w,b.h)+' ✦ '+filled+' of '+(b.w*b.h)+' planted</span></div>'+
+      '<div class="row tight">'+(warnCount?'<span class="pill warn">'+warnCount+' poor pairing'+(warnCount>1?'s':'')+'</span>':'')+
+      '<button class="btn sm ghost" data-editbed="'+b.id+'">Edit</button></div></div>'+
+      '<div class="bedwrap"><div class="bed" style="grid-template-columns:repeat('+b.w+',minmax(46px,1fr));max-width:min(100%,'+(b.w*94)+'px)">'+sq+'</div></div>'+
+      (warnCount?'<p class="xs muted" style="margin:8px 0 0">The orange dot marks squares whose neighbour is a poor match. Tap the square to see which one.</p>':'')+
+      '</div>';
+  }).join('');
+}
+var bedCtx=null;
+el('bedsWrap').addEventListener('click',function(e){
+  var eb=e.target.closest('[data-editbed]');
+  if(eb){ openBedSheet(eb.getAttribute('data-editbed')); return; }
+  var b=e.target.closest('[data-bed]'); if(!b)return;
+  var bed=state.beds.filter(function(x){return x.id===b.getAttribute('data-bed');})[0]; if(!bed)return;
+  bedCtx={bed:bed,r:+b.getAttribute('data-r'),c:+b.getAttribute('data-c')};
+  openPlantSheet();
+});
+function openPlantSheet(){
+  var bed=bedCtx.bed,k=bedCtx.r+','+bedCtx.c,cell=bed.cells[k];
+  el('spSub').textContent=bed.name+' ✦ row '+(bedCtx.r+1)+', column '+(bedCtx.c+1);
+  var inPlan=state.plan.map(function(p){return CB[p.cropId];}).filter(Boolean);
+  var seen={},uniq=[];
+  inPlan.forEach(function(c){ if(!seen[c.id]){seen[c.id]=1;uniq.push(c);} });
+  var opts=uniq.length?uniq:allCropList().slice(0,12);
+  var h='';
+  if(cell&&CB[cell.cropId]){
+    var cr=CB[cell.cropId],nb=neighbourWarn(bed,bedCtx.r,bedCtx.c,cr.id),rot=rotationWarn(cell,cr.id);
+    h+='<div class="card flat" style="margin-bottom:12px"><div class="spread"><div><b>'+cr.e+' '+esc(cr.n)+'</b>'+
+      '<div class="xs muted">'+cell.count+' plant'+(cell.count>1?'s':'')+' here'+(cell.planted?' ✦ planted '+fmt(parseD(cell.planted)):'')+'</div></div>'+
+      '<button class="btn sm sec" data-clear="1">Clear square</button></div>';
+    if(nb) h+='<div class="banner warn small" style="margin:10px 0 0">Next to '+esc(nb.join(' and '))+'. These two compete or attract the same pests, so move one if you can.</div>';
+    if(rot) h+='<div class="banner warn small" style="margin:10px 0 0">The '+FAMILIES[cr.fam].n.toLowerCase()+' grew here in '+rot.join(' and ')+'. Giving it a two year gap keeps soil pests and diseases down.</div>';
+    h+='</div>';
+  }
+  h+='<p class="small muted">'+(uniq.length?'From your plan':'Popular crops')+'. Tap one to plant this square.</p><div class="croplist">';
+  h+=opts.map(function(c){
+    var nb=neighbourWarn(bed,bedCtx.r,bedCtx.c,c.id);
+    return '<button class="crop" data-plant="'+c.id+'"><span class="ic">'+c.e+'</span><span>'+
+      '<span class="nm">'+esc(c.n)+'</span><span class="sub">'+c.per+' per square'+(nb?' ✦ clashes with '+esc(nb.join(', ')):'')+'</span></span></button>';
+  }).join('');
+  h+='</div>';
+  if(!uniq.length) h+='<p class="xs muted" style="margin-top:10px">Add crops on the Plan tab and they show up here first.</p>';
+  el('spBody').innerHTML=h;
+  sheet('sheetPlant');
+}
+el('spBody').addEventListener('click',function(e){
+  if(e.target.closest('[data-clear]')){
+    var bed=bedCtx.bed,k=bedCtx.r+','+bedCtx.c,cell=bed.cells[k];
+    if(cell&&CB[cell.cropId]){
+      cell.hist=cell.hist||[];
+      cell.hist.push({year:(cell.planted?parseD(cell.planted).getFullYear():today().getFullYear()),fam:CB[cell.cropId].fam});
+      bed.cells[k]={hist:cell.hist};
+    }
+    save(); closeSheet(); render(); toast('Square cleared, and I remembered what grew there');
+    return;
+  }
+  var p=e.target.closest('[data-plant]'); if(!p)return;
+  var id=p.getAttribute('data-plant'),crop=CB[id],bed=bedCtx.bed,k=bedCtx.r+','+bedCtx.c;
+  var prev=bed.cells[k],hist=(prev&&prev.hist)?prev.hist:[];
+  if(prev&&CB[prev.cropId]) hist=hist.concat([{year:today().getFullYear(),fam:CB[prev.cropId].fam}]);
+  bed.cells[k]={cropId:id,count:crop.per,planted:iso(today()),hist:hist};
+  if(!state.plan.filter(function(x){return x.cropId===id;}).length) state.plan.push({id:uid(),cropId:id,variety:''});
+  save(); closeSheet(); render(); toast(crop.n+' planted, '+crop.per+' per square'); burst();
+});
+function openBedSheet(id){
+  var b=id?state.beds.filter(function(x){return x.id===id;})[0]:null;
+  el('sbTitle').textContent=b?'Edit bed':'New bed';
+  el('bdName').value=b?b.name:'';
+  el('bdW').value=b?b.w:4; el('bdH').value=b?b.h:4;
+  el('bdSave').setAttribute('data-id',b?b.id:'');
+  updateBedNote();
+  el('sbSub').innerHTML=b?'Shrinking a bed removes the squares that fall outside it.':'One square is about '+(state.units==='met'?'30 cm by 30 cm':'1 foot by 1 foot')+'.';
+  sheet('sheetBed');
+}
+function updateBedNote(){
+  var w=+el('bdW').value||1,h=+el('bdH').value||1;
+  el('bdSizeNote').textContent='That is '+bedSizeText(w,h)+', '+(w*h)+' squares in total.';
+}
+el('bdW').addEventListener('input',updateBedNote); el('bdH').addEventListener('input',updateBedNote);
+el('btnAddBed').addEventListener('click',function(){ openBedSheet(); });
+el('bdSave').addEventListener('click',function(){
+  var id=this.getAttribute('data-id');
+  var w=Math.max(1,Math.min(12,+el('bdW').value||4)),h=Math.max(1,Math.min(12,+el('bdH').value||4));
+  var name=el('bdName').value.trim()||'Bed '+(state.beds.length+1);
+  if(id){
+    var b=state.beds.filter(function(x){return x.id===id;})[0];
+    b.name=name;b.w=w;b.h=h;
+    Object.keys(b.cells).forEach(function(k){ var p=k.split(','); if(+p[0]>=h||+p[1]>=w) delete b.cells[k]; });
+  }else{
+    state.beds.push({id:uid(),name:name,w:w,h:h,cells:{}});
+  }
+  save(); closeSheet(); render(); toast('Bed saved');
+});
+
+/* ---------- harvest ---------- */
+function fillCropSelect(sel,onlyPlan){
+  var list=onlyPlan?state.plan.map(function(p){return CB[p.cropId];}).filter(Boolean):allCropList();
+  var seen={},u=[]; list.forEach(function(c){ if(c&&!seen[c.id]){seen[c.id]=1;u.push(c);} });
+  if(!u.length) u=allCropList();
+  u.sort(function(a,b){return a.n.localeCompare(b.n);});
+  sel.innerHTML=u.map(function(c){return '<option value="'+c.id+'">'+c.e+' '+esc(c.n)+'</option>';}).join('');
+}
+function fillUnits(sel){ sel.innerHTML=UNITS.map(function(u){return '<option value="'+u.id+'">'+u.n+'</option>';}).join(''); }
+function openHarvest(cropId){
+  fillCropSelect(el('hCrop'),true); fillUnits(el('hUnit'));
+  if(cropId) el('hCrop').value=cropId;
+  el('hUnit').value=state.units==='met'?'kg':'lb';
+  el('hDate').value=iso(today()); el('hAmt').value=''; el('hNote').value='';
+  syncPrice(); sheet('sheetHarvest');
+}
+function syncPrice(){
+  var c=CB[el('hCrop').value],u=el('hUnit').value,box=el('hPriceWrap');
+  if(!box)return;
+  var w=weightLb(1,u);
+  if(!c||!w||!c.px){ box.style.display='none'; el('hPrice').value=''; return; }
+  box.style.display='block';
+  var per=state.units==='met'?(c.px*2.205):c.px;
+  el('hPrice').value=per.toFixed(2);
+  el('hPriceLbl').textContent='Shop price per '+wUnitName()+' (change it to your own)';
+}
+el('btnAddHarvest').addEventListener('click',function(){ openHarvest(); });
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-logharvest]'); if(b) openHarvest(b.getAttribute('data-logharvest'));
+  var g=e.target.closest('[data-goto]'); if(g) go(g.getAttribute('data-goto'));
+});
+el('hSave').addEventListener('click',function(){
+  var amt=parseFloat(el('hAmt').value);
+  if(!amt||amt<=0){ toast('How much did you pick?'); el('hAmt').focus(); return; }
+  var price=el('hPrice')?parseFloat(el('hPrice').value):0;
+  state.harvest.push({id:uid(),cropId:el('hCrop').value,amt:amt,unit:el('hUnit').value,
+    date:el('hDate').value||iso(today()),note:el('hNote').value.trim(),
+    price:(isFinite(price)&&price>0)?price:0,
+    pu:state.units==='met'?'kg':'lb'});
+  save(); closeSheet(); render(); toast('Logged. That is food you grew.'); burst();
+});
+function renderHarvest(){
+  var totLb=0,val=0,crops={},counted={};
+  state.harvest.forEach(function(h){
+    var lb=weightLb(h.amt,h.unit); totLb+=lb;
+    if(lb) crops[h.cropId]=(crops[h.cropId]||0)+lb;
+    else counted[h.cropId]=(counted[h.cropId]||0)+h.amt;
+    if(h.price>0){
+      /* the price was typed per lb or per kg, so convert the weight to that same unit */
+      var basis=h.pu||(state.units==='met'?'kg':'lb');
+      var inUnit=lb?(basis==='kg'?lb/2.205:lb):h.amt;
+      val+=inUnit*h.price;
+    }
+  });
+  el('hStatWeight').textContent=showWeight(totLb).toFixed(1);
+  el('hStatWeightL').textContent=wUnitName()+' picked';
+  el('hStatValue').textContent=val?(val<1000?val.toFixed(0):Math.round(val)):'0';
+  el('hStatCrops').textContent=Object.keys(crops).length;
+  el('valueNote').textContent=val?'Value uses the price you entered with each harvest, nothing hidden.':'Enter a shop price when you log a harvest and the value adds up here.';
+  var list=state.harvest.slice().sort(function(a,b){return parseD(b.date)-parseD(a.date);});
+  el('harvestList').innerHTML=list.length?list.map(function(h){
+    var c=CB[h.cropId],u=UNITS.filter(function(x){return x.id===h.unit;})[0];
+    return '<div class="task"><label class="cbwrap" style="cursor:default">'+
+      '<span style="font-size:21px;line-height:1">'+(c?c.e:'🌿')+'</span>'+
+      '<span><span class="tt">'+(c?esc(c.n):'Crop')+' ✦ '+h.amt+' '+(u?u.n:'')+'</span>'+
+      '<span class="meta">'+fmtLong(parseD(h.date))+(h.note?' ✦ '+esc(h.note):'')+'</span></span></label>'+
+      '<button class="killbtn" data-delharvest="'+h.id+'" aria-label="Delete this entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+  }).join(''):'<div class="empty"><span class="big">🧺</span><b>Nothing logged yet</b><p class="small">Log the first handful of radishes. By autumn this page shows what the garden actually gave you.</p></div>';
+  var rank=Object.keys(crops).map(function(k){return {c:CB[k],v:crops[k]};}).filter(function(x){return x.c;}).sort(function(a,b){return b.v-a.v;}).slice(0,6);
+  var max=rank.length?rank[0].v:1;
+  var cnt=Object.keys(counted).map(function(k){return CB[k]?CB[k].e+' '+CB[k].n+' ('+(+counted[k].toFixed(1))+')':'';}).filter(Boolean);
+  el('harvestRank').innerHTML=(rank.length?rank.map(function(r){
+    return '<div style="margin:0 0 8px"><div class="spread xs"><span>'+r.c.e+' '+esc(r.c.n)+'</span><span class="muted">'+showWeight(r.v).toFixed(1)+' '+wUnitName()+'</span></div>'+
+      '<div style="height:8px;border-radius:5px;background:var(--panel2);overflow:hidden"><div style="height:100%;width:'+(r.v/max*100).toFixed(0)+'%;background:var(--leaf)"></div></div></div>';
+  }).join('')+'<p class="xs muted" style="margin:6px 0 0">Ranked by weight, so crops you counted instead of weighing are listed below.</p>':
+    '<p class="small muted">Weigh a harvest or two and your best crops appear here.</p>')+
+    (cnt.length?'<p class="small" style="margin:8px 0 0"><b>Also picked, by count:</b> '+esc(cnt.join(', '))+'</p>':'');
+}
+
+/* ---------- seeds ---------- */
+function openSeed(){
+  fillCropSelect(el('sdCrop'),false);
+  el('sdYear').value=today().getFullYear(); el('sdVar').value=''; el('sdQty').value=1;
+  sheet('sheetSeed');
+}
+el('btnAddSeed').addEventListener('click',openSeed);
+el('sdSave').addEventListener('click',function(){
+  var y=parseInt(el('sdYear').value,10)||today().getFullYear();
+  state.seeds.push({id:uid(),cropId:el('sdCrop').value,variety:el('sdVar').value.trim(),year:y,qty:Math.max(1,parseInt(el('sdQty').value,10)||1)});
+  save(); closeSheet(); render(); toast('Added to your seed box');
+});
+function renderSeeds(){
+  var y=today().getFullYear();
+  var list=state.seeds.slice().sort(function(a,b){ var A=CB[a.cropId],B=CB[b.cropId]; return (A?A.n:'').localeCompare(B?B.n:''); });
+  el('seedList').innerHTML=list.length?('<div class="card">'+list.map(function(s){
+    var c=CB[s.cropId]; if(!c)return '';
+    var age=y-s.year,via=c.via||0,st,cls;
+    if(!via){ st='Not grown from stored seed'; cls=''; }
+    else if(age<via){ st='Good for about '+(via-age)+' more year'+((via-age)===1?'':'s'); cls='ok'; }
+    else if(age===via){ st='Last good year, use it this season'; cls='warn'; }
+    else { st='Past its usual '+via+' year'+(via===1?'':'s')+', test a few first'; cls='warn'; }
+    return '<div class="task"><label class="cbwrap" style="cursor:default">'+
+      '<span style="font-size:21px;line-height:1">'+c.e+'</span>'+
+      '<span><span class="tt">'+esc(c.n)+(s.variety?' ✦ '+esc(s.variety):'')+'</span>'+
+      '<span class="meta">'+s.year+' ✦ '+s.qty+' packet'+(s.qty>1?'s':'')+' ✦ <span class="'+(cls?'pill '+cls:'')+'">'+st+'</span></span></span></label>'+
+      '<button class="killbtn" data-delseed="'+s.id+'" aria-label="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+  }).join('')+'</div>'):'<div class="card"><div class="empty"><span class="big">🌾</span><b>Your seed box is empty</b><p class="small">Add what you already own and you stop buying the same packet twice.</p></div></div>';
+  var have={}; state.seeds.forEach(function(s){have[s.cropId]=1;});
+  var need=[],seen={};
+  state.plan.forEach(function(p){ var c=CB[p.cropId]; if(c&&!have[c.id]&&!seen[c.id]&&c.via!==0){seen[c.id]=1;need.push(c);} });
+  el('seedShop').innerHTML=need.length?'<div class="row tight">'+need.map(function(c){return '<span class="pill">'+c.e+' '+esc(c.n)+'</span>';}).join('')+'</div>'+
+    '<p class="xs muted" style="margin:8px 0 0">'+need.length+' to buy or swap before sowing starts.</p>':
+    (state.plan.length?'<p class="small muted">You already have seed for everything in your plan.</p>':'<p class="small muted">Add crops to your plan and the gaps show up here.</p>');
+}
+
+/* ---------- delete handlers ---------- */
+document.addEventListener('click',function(e){
+  var d=e.target.closest('[data-delplan]');
+  if(d){ var id=d.getAttribute('data-delplan');
+    state.plan=state.plan.filter(function(x){return x.id!==id;});
+    Object.keys(state.done).forEach(function(k){ if(k.indexOf(id+'|')===0||k.indexOf(id+':')===0) delete state.done[k]; });
+    save(); render(); toast('Removed from your plan'); return; }
+  var h=e.target.closest('[data-delharvest]');
+  if(h){ state.harvest=state.harvest.filter(function(x){return x.id!==h.getAttribute('data-delharvest');}); save(); render(); return; }
+  var s=e.target.closest('[data-delseed]');
+  if(s){ state.seeds=state.seeds.filter(function(x){return x.id!==s.getAttribute('data-delseed');}); save(); render(); return; }
+});
+document.addEventListener('change',function(e){
+  var cb=e.target.closest('[data-task]'); if(!cb)return;
+  var id=cb.getAttribute('data-task');
+  if(cb.checked){ state.done[id]=1; burst(); toast('Done. One job off the list.'); }
+  else delete state.done[id];
+  save(); renderNow();
+});
+el('hCrop').addEventListener('change',syncPrice);
+el('hUnit').addEventListener('change',syncPrice);
+
+/* ---------- confetti (single canvas, wall clock) ---------- */
+var cv=el('confetti'),ctx=cv.getContext('2d'),parts=[],raf=null;
+function burst(){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  cv.width=innerWidth; cv.height=innerHeight; cv.style.display='block';
+  var cols=['#4f9d6a','#a7d7ae','#d6368f','#c98a1e','#8e4bb5','#6fc98c'];
+  for(var i=0;i<34;i++){
+    parts.push({x:innerWidth/2+(Math.random()-.5)*160,y:innerHeight*0.42,
+      vx:(Math.random()-.5)*230,vy:-180-Math.random()*230,
+      s:5+Math.random()*6,r:Math.random()*6.28,vr:(Math.random()-.5)*7,
+      c:cols[(Math.random()*cols.length)|0],life:0});
+  }
+  if(!raf){ last=performance.now(); raf=requestAnimationFrame(step); }
+}
+var last=0;
+function step(now){
+  var dt=Math.min(.05,(now-last)/1000); last=now;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(function(p){
+    p.life+=dt; p.vy+=620*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.r+=p.vr*dt;
+    if(p.y>cv.height+40||p.life>2.6)return false;
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.globalAlpha=Math.max(0,1-p.life/2.6);
+    ctx.fillStyle=p.c; ctx.beginPath();
+    ctx.ellipse(0,0,p.s,p.s*0.6,0,0,6.283); ctx.fill(); ctx.restore();
+    return true;
+  });
+  if(parts.length) raf=requestAnimationFrame(step);
+  else { raf=null; cv.style.display='none'; ctx.clearRect(0,0,cv.width,cv.height); }
+}
+
+/* ---------- print ---------- */
+function monthName(d){ return d.toLocaleDateString(undefined,{month:'long',year:'numeric'}); }
+function printCal(){
+  if(!allTasks().length){ toast('Add crops to your plan first'); return; }
+  buildCal(); doPrint(el('printOut').innerHTML);
+}
+function buildCal(){
+  var ts=allTasks();
+  if(!ts.length) return;
+  var byMonth={},order=[];
+  ts.forEach(function(t){ var k=t.date.getFullYear()+'-'+t.date.getMonth();
+    if(!byMonth[k]){byMonth[k]=[];order.push({k:k,d:t.date});} byMonth[k].push(t); });
+  var h='<h1>My sowing calendar</h1><p>Last frost '+fmtFull(parseD(state.lf))+' ✦ first frost '+fmtFull(parseD(state.ff))+'</p>';
+  order.forEach(function(o,i){
+    h+='<div class="card'+(i&&i%3===0?' pagebreak':'')+'"><h3>'+monthName(o.d)+'</h3><table class="simple">';
+    byMonth[o.k].forEach(function(t){
+      h+='<tr><td style="width:84px">'+fmt(t.date)+'</td><td><b>'+esc(t.label)+'</b><br><span style="font-size:9pt">'+esc(t.note)+'</span></td><td style="width:60px">☐</td></tr>';
+    });
+    h+='</table></div>';
+  });
+  el('printOut').innerHTML=h;
+}
+function printLabels(){
+  if(!state.plan.length){ toast('Add crops to your plan first'); return; }
+  var h='<h1>Plant labels</h1><div class="labelgrid">';
+  state.plan.forEach(function(it){
+    var c=CB[it.cropId]; if(!c)return; var d=cropDates(c,it);
+    h+='<div class="lbl2"><b>'+c.e+' '+esc(c.n)+'</b>'+
+      (it.variety?'<div>'+esc(it.variety)+'</div>':'')+
+      '<div style="font-size:9pt">Sown ____________</div>'+
+      '<div style="font-size:9pt">Pick from '+(d&&d.pick?fmt(d.pick):'')+' ✦ '+c.per+' per square</div></div>';
+  });
+  h+='</div>';
+  doPrint(h);
+}
+function printBeds(){
+  if(!state.beds.length){ toast('Make a bed first'); return; }
+  var h='<h1>Bed maps</h1>';
+  state.beds.forEach(function(b,i){
+    h+='<div class="card'+(i?' pagebreak':'')+'"><h3>'+esc(b.name)+'</h3>'+
+      '<p style="font-size:10pt">'+b.w+' by '+b.h+' squares ✦ '+bedSizeText(b.w,b.h)+'</p>'+
+      '<table class="simple" style="table-layout:fixed">';
+    for(var r=0;r<b.h;r++){
+      h+='<tr>';
+      for(var c=0;c<b.w;c++){
+        var cell=b.cells[r+','+c],cr=cell?CB[cell.cropId]:null;
+        h+='<td style="height:58px;border:1px solid #999;text-align:center;font-size:9pt">'+
+          (cr?'<b>'+esc(cr.n)+'</b><br>'+cell.count+' per sq':'')+'</td>';
+      }
+      h+='</tr>';
+    }
+    h+='</table></div>';
+  });
+  doPrint(h);
+}
+function doPrint(html){
+  el('printOut').innerHTML=html;
+  setTimeout(function(){ window.print(); },60);
+}
+/* if someone just hits print in their browser, give them the calendar rather than a blank sheet */
+function ensurePrintable(){
+  var o=el('printOut');
+  if(o&&o.innerHTML.trim().length<20){
+    if(state.plan.length) buildCal();
+    else o.innerHTML='<h1>Seed to Supper</h1><p>Add crops to your plan, then print your sowing calendar, plant labels or bed maps from the Print tab.</p>';
+  }
+}
+window.addEventListener('beforeprint',ensurePrintable);
+if(window.matchMedia){
+  var mqp=window.matchMedia('print');
+  if(mqp.addEventListener) mqp.addEventListener('change',function(e){ if(e.matches) ensurePrintable(); });
+  else if(mqp.addListener) mqp.addListener(function(e){ if(e.matches) ensurePrintable(); });
+}
+Array.prototype.forEach.call(document.querySelectorAll('[data-print]'),function(b){
+  b.addEventListener('click',function(){
+    var k=b.getAttribute('data-print');
+    if(k==='cal')printCal(); else if(k==='labels')printLabels(); else printBeds();
+  });
+});
+
+/* ---------- ics ---------- */
+function icsDate(d){ var m=d.getMonth()+1,day=d.getDate(); return d.getFullYear()+(m<10?'0':'')+m+(day<10?'0':'')+day; }
+function makeIcs(){
+  var all=allTasks();
+  if(!all.length){ toast('Add crops to your plan first'); return; }
+  var from=addD(today(),-7);
+  var ts=all.filter(function(t){ return t.date>=from; });   /* no point filling a calendar with dates already gone */
+  if(!ts.length){ toast('Every date in this plan has already passed'); return; }
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DreamsToDone//Seed to Supper//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Garden jobs'];
+  ts.forEach(function(t){
+    L.push('BEGIN:VEVENT');
+    L.push('UID:'+t.id.replace(/[^a-z0-9:]/gi,'')+'@seedtosupper');
+    L.push('DTSTAMP:'+icsDate(today())+'T090000Z');
+    L.push('DTSTART;VALUE=DATE:'+icsDate(t.date));
+    L.push('DTEND;VALUE=DATE:'+icsDate(addD(t.date,1)));
+    L.push('SUMMARY:'+t.label.replace(/[,;]/g,' '));
+    L.push('DESCRIPTION:'+(t.note||'').replace(/[,;]/g,' ')+' (Seed to Supper)');
+    L.push('BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Garden job tomorrow','END:VALARM');
+    L.push('END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  var folded=[];
+  L.forEach(function(line){
+    while(line.length>73){ folded.push(line.slice(0,73)); line=' '+line.slice(73); }
+    folded.push(line);
+  });
+  dl(new Blob([folded.join('\r\n')+'\r\n'],{type:'text/calendar'}),'garden-jobs.ics');
+  toast('Calendar file saved. Open it once to add the dates.');
+}
+el('btnIcs').addEventListener('click',makeIcs);
+
+/* ---------- backup ---------- */
+function dl(blob,name){
+  var u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },400);
+}
+function doExport(){
+  dl(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'seed-to-supper-backup-'+iso(today())+'.json');
+  toast('Backup saved to your downloads');
+}
+function doImport(){ el('fileIn').click(); }
+el('btnExport').addEventListener('click',doExport);
+el('btnExport2').addEventListener('click',doExport);
+el('btnImport').addEventListener('click',doImport);
+el('btnImport2').addEventListener('click',doImport);
+el('fileIn').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0]; if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var o=JSON.parse(r.result);
+      if(!o||typeof o!=='object'||!('plan'in o)) throw 0;
+      for(var k in o){ if(Object.prototype.hasOwnProperty.call(o,k)) state[k]=o[k]; }
+      rebuildCB(); save(); applyTheme(); closeSheet(); go(state.setup?'now':'setup'); toast('Backup restored');
+    }catch(err){ toast('That file did not look like a Seed to Supper backup'); }
+  };
+  r.readAsText(f); e.target.value='';
+});
+el('btnReset').addEventListener('click',function(){
+  if(!confirm('This clears your plan, beds, harvests and seeds on this device. Save a backup first if you want to keep them. Continue?'))return;
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+});
+
+/* ---------- install hint ---------- */
+function installHint(){
+  var ua=navigator.userAgent||'';
+  if(/iPhone|iPad|iPod/i.test(ua)) return 'On iPhone and iPad: tap the Share button in Safari, then Add to Home Screen. It then opens full screen like a normal app, and still works with no signal.';
+  if(/Android/i.test(ua)) return 'On Android: open the browser menu and choose Add to Home screen or Install app. It then opens full screen and works offline.';
+  return 'On a computer: bookmark this page, or use your browser menu and choose Install or Create shortcut. Keep the file somewhere safe, because it is yours to keep.';
+}
+
+/* ---------- storage warning ---------- */
+function globalWarn(){
+  if(canStore)return;
+  if(document.getElementById('gWarn'))return;
+  var m=document.querySelector('main'); if(!m)return;
+  var d=document.createElement('div');
+  d.id='gWarn'; d.className='banner warn noprint';
+  d.innerHTML='<b>This browser is not letting the page save.</b> Private browsing usually causes this. Everything works, but closing the tab loses your garden. Open the page in a normal window, or save a backup file from the Print tab before you finish.';
+  m.insertBefore(d,m.firstChild);
+}
+function renderStoreWarn(){
+  var box=el('storeWarn'); if(!box)return;
+  if(!canStore){ box.innerHTML=''; return; }
+  var n=state.harvest.length+state.plan.length+state.seeds.length;
+  if(n>=12&&!state.bkWarn){
+    box.innerHTML='<div class="banner info"><div class="spread"><span class="small"><b>Worth a backup.</b> Your garden lives in this browser only.</span>'+
+      '<span class="row tight"><button class="btn sm sec" id="warnBk">Save a copy</button>'+
+      '<button class="btn sm ghost" id="warnNo">Later</button></span></div></div>';
+    var w=el('warnBk'); if(w) w.addEventListener('click',function(){ doExport(); state.bkWarn=1; save(); renderStoreWarn(); });
+    var wn=el('warnNo'); if(wn) wn.addEventListener('click',function(){ state.bkWarn=1; save(); renderStoreWarn(); toast('You can save a backup any time from the Print tab'); });
+    return;
+  }
+  box.innerHTML='';
+}
+
+/* ---------- render all ---------- */
+function render(){
+  if(!state.setup){ el('v-setup').classList.add('on'); return; }
+  el('hdrsub').textContent=seasonPhase();
+  renderStoreWarn(); renderNow(); renderPlan(); renderBeds(); renderHarvest(); renderSeeds();
+}
+
+/* ---------- settings open ---------- */
+el('btnSettings').addEventListener('click',function(){
+  el('setLast').value=state.lf; el('setFirst').value=state.ff;
+  el('setRegion').value=state.region||'custom';
+  Array.prototype.forEach.call(el('unitSeg2').querySelectorAll('button'),function(b){
+    b.setAttribute('aria-pressed',b.getAttribute('data-u')===state.units?'true':'false');
+  });
+  el('installHint').textContent=installHint();
+  el('careOn').checked=state.careOn!==false;
+  showFrostNote();
+  sheet('sheetSettings');
+});
+function frostNoteText(){
+  var lf=parseD(state.lf),ff=parseD(state.ff);
+  if(!lf||!ff)return '';
+  if(ff.getTime()===lf.getTime())
+    return 'Both dates are the same day, so the season is being read as a full year. Check them if that is not what you meant.';
+  if(ff<lf)
+    return 'Your first frost falls before your last frost, so the season is read as running into next year. That is right for the southern hemisphere.';
+  var len=dayDiff(ff,lf);
+  if(len<40) return 'That leaves a very short season of '+len+' days. Double check the dates if that looks wrong.';
+  return '';
+}
+function showFrostNote(){
+  var box=el('frostCheck'); if(!box)return;
+  var t=frostNoteText();
+  box.innerHTML=t?'<div class="banner warn small">'+esc(t)+'</div>':'';
+}
+function onFrostChange(){
+  if(el('setLast').value) state.lf=el('setLast').value;
+  if(el('setFirst').value) state.ff=el('setFirst').value;
+  save(); showFrostNote(); render();
+}
+el('careOn').addEventListener('change',function(){
+  state.careOn=this.checked; save(); render();
+  toast(this.checked?'Care jobs are on':'Care jobs are off');
+});
+el('setLast').addEventListener('change',onFrostChange);
+el('setFirst').addEventListener('change',onFrostChange);
+
+/* ---------- demo seed ---------- */
+function seedDemo(){
+  /* the demo sits mid season so every screen has real content */
+  var r=REGIONS.filter(function(x){return x.id==='aut';})[0];
+  var lf=regionDate(r.lf),ff=regionDate(r.ff,lf);
+  if(dayDiff(today(),lf)<0||dayDiff(ff,today())<0){ lf=addD(today(),-70); ff=addD(today(),100); state.region='custom'; }
+  else state.region='aut';
+  state.lf=iso(lf); state.ff=iso(ff); state.units='imp'; state.setup=true;
+  ['tomato','basil','lettuce','carrot','beanpole','kale','radish','courgette','garlic','marigold'].forEach(function(id){
+    state.plan.push({id:uid(),cropId:id,variety:id==='tomato'?'Sungold':(id==='kale'?'Cavolo Nero':'')});
+  });
+  var bed={id:uid(),name:'Sunny raised bed',w:4,h:4,cells:{}};
+  var layout={'0,0':'tomato','0,1':'basil','0,2':'tomato','0,3':'marigold',
+    '1,0':'beanpole','1,1':'lettuce','1,2':'cabbage','1,3':'radish',
+    '2,0':'carrot','2,1':'carrot','2,2':'kale','2,3':'onionsets','3,0':'courgette','3,2':'garlic'};
+  Object.keys(layout).forEach(function(k){
+    var c=CB[layout[k]];
+    bed.cells[k]={cropId:c.id,count:c.per,planted:iso(addD(today(),-30)),hist:[{year:today().getFullYear()-1,fam:(c.id==='carrot'?'api':'bra')}]};
+  });
+  state.beds=[bed,{id:uid(),name:'Back border',w:5,h:3,cells:{}}];
+  var hv=[['lettuce',1.2,'lb',-21,'Cut and come again'],['radish',0.6,'lb',-18,''],['courgette',3.4,'lb',-9,'Four at once'],
+    ['tomato',5.1,'lb',-4,'First proper pick'],['kale',0.9,'lb',-2,''],['basil',0.3,'lb',-6,'For pesto']];
+  hv.forEach(function(x){
+    state.harvest.push({id:uid(),cropId:x[0],amt:x[1],unit:x[2],date:iso(addD(today(),x[3])),note:x[4],price:CB[x[0]].px});
+  });
+  [['tomato','Sungold',today().getFullYear(),2],['lettuce','Little Gem',today().getFullYear()-1,1],
+   ['carrot','Nantes',today().getFullYear()-4,3],['basil','Genovese',today().getFullYear(),1]].forEach(function(s){
+    state.seeds.push({id:uid(),cropId:s[0],variety:s[1],year:s[2],qty:s[3]});
+  });
+  var ts=allTasks(),t=today();
+  ts.forEach(function(x){ if(x.date<addD(t,-10)) state.done[x.id]=1; });
+  state.careOn=true;
+  state.tab='now';
+}
+
+/* ---------- boot ---------- */
+(function(){
+  var had=load();
+  rebuildCB();
+  if(!had&&SEED){ seedDemo(); had=true; }
+  rebuildCB();
+  applyTheme();
+  globalWarn();
+  if(!had){
+    el('regionSel').value='us6'; applyRegion('us6',el('lastFrost'),el('firstFrost'));
+    go('setup'); el('v-setup').classList.add('on');
+  }else{
+    go(state.tab&&state.tab!=='setup'?state.tab:'now');
+  }
+})();
+
+</script>
+<script>
+/* Register the service worker so the page keeps working with no signal.
+   Guarded, because the same file also opens straight from disk. */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () { /* offline use is a bonus, never a blocker */ });
+  });
+})();
+</script>
+</body>
+</html>
