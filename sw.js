@@ -1,7 +1,7 @@
 /* Seed to Supper service worker.
    Cache name carries the build stamp, so every deploy replaces the old files.
    Bump it (rebuild) before redeploying or returning visitors keep the old page. */
-var CACHE = 'seed-to-supper-app-20261206-1443';
+var CACHE = 'seed-to-supper-app-20261209-1151';
 var FILES = [
   './',
   './index.html',

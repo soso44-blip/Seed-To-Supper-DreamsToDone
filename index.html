@@ -259,6 +259,7 @@ nav.tabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;m
 }
 .crop:active{transform:scale(.995)}
 .crop .ic{width:42px;height:42px;flex:none;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:21px;line-height:1;padding:0}
+.crop .ic{position:relative;top:calc(var(--emdy,0px) * 0.95)}
 .crop .nm{font-weight:800;font-size:.94rem;display:block}
 .crop .sub{font-size:.76rem;color:var(--ink2);display:block}
 .crop.added{border-color:var(--accent);background:var(--accent-soft)}
@@ -301,13 +302,31 @@ nav.tabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;m
   position:relative;aspect-ratio:1;min-width:46px;border-radius:8px;
   background:var(--soil);
   border:1px dashed rgba(255,255,255,.22);
-  display:grid;place-items:center;cursor:pointer;line-height:1;padding:0;
-  overflow:hidden;
+  cursor:pointer;line-height:1;padding:0;overflow:hidden;
+  display:grid;grid-template-rows:1fr 11px;   /* the plant sits centred above its own footer */
 }
 .sq.filled{border-style:solid;border-color:rgba(255,255,255,.3)}
-.sq .em{font-size:19px;line-height:1}
-.sq .cnt{position:absolute;right:2px;bottom:1px;font-size:.56rem;color:#fff;background:rgba(0,0,0,.42);border-radius:5px;padding:0 3px}
-.sq .ring{position:absolute;inset:auto 0 0 0;height:3px;background:var(--leaf)}
+.sq .em{
+  grid-row:1;align-self:center;justify-self:center;
+  font-size:22px;line-height:1;padding:0;
+  display:block;transform-origin:50% 50%;
+  position:relative;top:var(--emdy,0px);   /* measured at startup: emoji ink is not centred in its own line box */
+}
+.sq .foot{grid-row:2;display:flex;align-items:center;gap:3px;padding:0 3px 2px;min-width:0}
+.sq .track{flex:1;height:3px;border-radius:2px;background:rgba(0,0,0,.22);overflow:hidden}
+.sq .track i{display:block;height:100%;background:var(--leaf);border-radius:2px;transition:width .5s ease}
+.sq .cnt{font-size:.56rem;color:#fff;opacity:.85;line-height:1;flex:none}
+/* growth stages, tied to the real days since it was planted */
+.sq .em{animation:sqpop .45s cubic-bezier(.22,1.3,.36,1) both}
+.sq.st0 .em{--g:.62}
+.sq.st1 .em{--g:.8}
+.sq.st2 .em{--g:.95}
+.sq.st3 .em{--g:1.06}
+@keyframes sqpop{from{opacity:0;transform:scale(calc(var(--g,1) * .5))}to{opacity:1;transform:scale(var(--g,1))}}
+.sq.ready{border-color:var(--leaf)}
+.sq.ready .track i{background:var(--warn)}
+.sq.ready{animation:ripebox 2.8s ease-in-out infinite}
+@keyframes ripebox{0%,100%{box-shadow:inset 0 0 0 1px var(--leaf)}50%{box-shadow:inset 0 0 0 2px var(--leaf)}}
 .sq.warnmate:after{content:"";position:absolute;top:2px;left:2px;width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 1.5px rgba(0,0,0,.25)}
 .bedhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:nowrap}
@@ -438,7 +457,7 @@ footer .shop{font-weight:800;color:var(--ink)}
 
   <div class="card">
     <h3>Where do you garden?</h3>
-    <p class="small muted">Pick the closest region and I will fill in typical frost dates. You can change them on the next step, and your own local dates always beat an average.</p>
+    <p class="small muted">Pick the closest region and I will fill in typical frost dates. You can change them on the next step. Your own local dates are always better than an average.</p>
     <div class="field">
       <label class="fl" for="regionSel">Region</label>
       <select id="regionSel"></select>
@@ -482,6 +501,7 @@ footer .shop{font-weight:800;color:var(--ink)}
     <div class="row tight xs muted" id="frostNote"></div>
   </div>
 
+  <div id="guideNow"></div>
   <div id="storeWarn"></div>
 
   <div class="card">
@@ -522,6 +542,8 @@ footer .shop{font-weight:800;color:var(--ink)}
     </div>
   </div>
 
+  <div id="guidePlan"></div>
+
   <div class="card" id="planEmptyCard" style="display:none">
     <div class="empty"><span class="big">🌱</span>
       <b>Your plan is empty</b>
@@ -553,7 +575,7 @@ footer .shop{font-weight:800;color:var(--ink)}
     <h2 id="bedsh" style="margin:0">Beds and spacing</h2>
     <button class="btn sm sec" id="btnAddBed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New bed</button>
   </div>
-  <div class="banner info small" id="bedHint">Tap a square to plant it. I will tell you how many plants fit in that square and warn you if two neighbours do not get on.</div>
+  <div class="banner info small" id="bedHint">Tap a square to plant it. I will tell you how many plants fit, and warn you when two neighbours are a poor match.</div>
   <div id="bedsWrap"></div>
 </section>
 
@@ -563,7 +585,7 @@ footer .shop{font-weight:800;color:var(--ink)}
   <div class="card">
     <div class="statrow">
       <div class="stat"><b id="hStatWeight">0</b><span id="hStatWeightL">lb picked</span></div>
-      <div class="stat"><b id="hStatValue">0</b><span>value picked</span></div>
+      <div class="stat"><b id="hStatValue">0</b><span>harvest value</span></div>
       <div class="stat"><b id="hStatCrops">0</b><span>crops picked</span></div>
     </div>
     <p class="xs muted" style="margin:10px 0 0" id="valueNote"></p>
@@ -574,6 +596,11 @@ footer .shop{font-weight:800;color:var(--ink)}
       <button class="btn sm" id="btnAddHarvest">Log a harvest</button>
     </div>
     <div id="harvestList"></div>
+  </div>
+  <div class="card" id="bedYieldCard" style="display:none">
+    <h3>What each square gave you</h3>
+    <p class="small muted">Only counts harvests you logged from a bed square, so these are your own numbers for your own soil.</p>
+    <div id="bedYield"></div>
   </div>
   <div class="card">
     <h3>Best performers</h3>
@@ -589,7 +616,7 @@ footer .shop{font-weight:800;color:var(--ink)}
     <button class="btn sm sec" id="btnAddSeed">Add seeds</button>
   </div>
   <div class="card flat">
-    <p class="small muted" style="margin:0">Seeds do not last forever. Put the year on the packet and I will flag the ones worth testing before you rely on them. Typical viability comes from the seed type.</p>
+    <p class="small muted" style="margin:0">Seeds do not last forever. Add the year from the packet and I will tell you which ones to test before you count on them. How long seed stays good depends on the crop.</p>
   </div>
   <div id="seedList"></div>
 
@@ -626,6 +653,7 @@ footer .shop{font-weight:800;color:var(--ink)}
   <div class="card">
     <h3>Keep a copy of everything</h3>
     <p class="small muted">Your garden lives in this browser. Save a backup file now and again so a cleared browser or a new phone cannot cost you your records.</p>
+    <div id="backupStatus2"></div>
     <div class="row">
       <button class="btn sec" id="btnExport2">Save backup file</button>
       <button class="btn ghost" id="btnImport2">Restore from backup</button>
@@ -700,8 +728,13 @@ footer .shop{font-weight:800;color:var(--ink)}
     <div class="field"><label class="fl" for="hUnit">Unit</label><select id="hUnit"></select></div>
   </div>
   <div class="field"><label class="fl" for="hDate">Date</label><input type="date" id="hDate"></div>
+  <div class="field" id="hPulledWrap" style="display:none">
+    <label class="fl" for="hPulled">How many plants did you pull up?</label>
+    <input type="number" id="hPulled" min="0" step="1" inputmode="numeric" value="1">
+    <div class="xs muted" id="hPulledHint" style="margin-top:4px"></div>
+  </div>
   <div class="field" id="hPriceWrap"><label class="fl" for="hPrice" id="hPriceLbl">Shop price per lb</label><input type="number" id="hPrice" min="0" step="0.01" inputmode="decimal">
-    <div class="xs muted" style="margin-top:4px">Only used to add up what your garden saved you. Change it to the price you would really pay.</div></div>
+    <div class="xs muted" style="margin-top:4px">Change this to the price you really pay. It adds up under "harvest value" on the Harvest tab.</div></div>
   <div class="field"><label class="fl" for="hNote">Note (optional)</label><input type="text" id="hNote" placeholder="First proper pick of the year"></div>
   <div class="actionbar">
     <button class="btn sec" data-close>Cancel</button>
@@ -724,6 +757,24 @@ footer .shop{font-weight:800;color:var(--ink)}
     <button class="btn sec" data-close>Cancel</button>
     <button class="btn" id="sdSave">Save seeds</button>
   </div>
+</div>
+
+<div class="sheet" id="sheetHelp" role="dialog" aria-modal="true" aria-labelledby="hlpTitle">
+  <div class="sheethead">
+    <div><h3 id="hlpTitle">How this works</h3><p class="small muted" style="margin:0">One page, then you can forget it.</p></div>
+    <button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <table class="simple">
+    <tr><th style="width:34%">Two dates</th><td>Your last spring frost and your first autumn frost. Every other date in here is counted from those two, so put your own in and everything moves.</td></tr>
+    <tr><th>This week</th><td>What to do now. Sowing, planting out, first picks and the care jobs that lose a crop when they are missed.</td></tr>
+    <tr><th>Plan</th><td>Your crops, with the dates worked out for each one. You can change any date to your own.</td></tr>
+    <tr><th>Beds</th><td>Your beds square by square. Tap a square to plant it, see the plant grow, and log a harvest from it.</td></tr>
+    <tr><th>Harvest</th><td>What you picked, what it weighed and what it was worth at the prices you enter.</td></tr>
+    <tr><th>Seeds</th><td>What you already own, which packets to test, and what your plan still needs.</td></tr>
+    <tr><th>Print</th><td>A sowing calendar, plant labels and bed maps on paper, a calendar file for your phone, and your backup file.</td></tr>
+    <tr><th>Your data</th><td>It is saved in this browser on this device only. Nothing is sent anywhere, and nobody else can see it. That also means a backup file is the only copy that survives a cleared browser or a new phone.</td></tr>
+  </table>
+  <div class="actionbar"><button class="btn" data-close>Got it</button></div>
 </div>
 
 <div class="sheet" id="sheetStarter" role="dialog" aria-modal="true" aria-labelledby="stpTitle">
@@ -881,12 +932,15 @@ footer .shop{font-weight:800;color:var(--ink)}
   </div>
   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
   <h4>Backup</h4>
-  <p class="small muted">Everything lives in this browser only. Save a file you keep, so a cleared browser or a new device does not lose your garden.</p>
+  <div id="backupStatus"></div>
+  <p class="small muted">Everything lives in this browser only. Save a file you keep, so a cleared browser or a new device does not lose your garden. If you use Safari and do not open this for a few weeks, the browser can clear what it saved. A backup file is the one thing that survives that.</p>
   <div class="row" style="margin-bottom:12px">
     <button class="btn sec" id="btnExport">Save backup file</button>
     <button class="btn ghost" id="btnImport">Restore from backup</button>
     <input type="file" id="fileIn" accept="application/json,.json" class="sr">
   </div>
+  <button class="btn sec wide" id="btnHelp" style="margin-bottom:14px">How this works, in one page</button>
+  <button class="btn ghost wide" id="guideBack" style="margin-bottom:14px;display:none">Show the first three steps again</button>
   <h4>Use it like an app</h4>
   <p class="small muted" id="installHint"></p>
   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
@@ -1180,6 +1234,34 @@ var STARTERS=[
          "1,0":"lettuce","1,1":"strawberry","1,2":"chives"}}
 ];
 
+
+/* ============================================================
+   How a crop is harvested. This decides whether picking something
+   means there is one less plant in the square.
+     once   pull it and that plant is finished
+     cut    cut leaves and the plant keeps growing
+     repeat the plant carries on fruiting for weeks
+   ============================================================ */
+var HTYPE={
+ once:["lettuce","cabbage","cauliflower","carrot","beetroot","radish","turnip","parsnip",
+       "onionsets","garlic","shallot","leek","potato","sweetpotato","sweetcorn","pakchoi","springonion"],
+ cut:["chard","kale","spinach","rocket","broccoli","basil","coriander","parsley","dill",
+      "chives","mint","thyme","rosemary","oregano","sage"],
+ repeat:["tomato","pepper","chilli","aubergine","cucumber","courgette","pumpkin","butternut","melon",
+         "beanbush","beanpole","pea","broadbean","brussels","strawberry","rhubarb",
+         "marigold","nasturtium","calendula","borage","sunflower"]
+};
+var HTLABEL={
+ once:"Picked once, then that plant is finished",
+ cut:"Cut and come again, the plant keeps growing",
+ repeat:"Keeps producing for weeks"
+};
+(function(){
+  var map={};
+  Object.keys(HTYPE).forEach(function(k){ HTYPE[k].forEach(function(id){ map[id]=k; }); });
+  CROPS.forEach(function(c){ c.ht=map[c.id]||"repeat"; });
+})();
+
 /* ============================================================
    Seed to Supper — app logic
    ============================================================ */
@@ -1191,7 +1273,8 @@ var DAY=86400000;
 
 var state={
   v:1,setup:false,region:'',lf:'',ff:'',units:'imp',theme:'bloom-light',
-  plan:[],done:{},beds:[],harvest:[],seeds:[],customCrops:[],careOn:true,tab:'now'
+  plan:[],done:{},beds:[],harvest:[],seeds:[],customCrops:[],careOn:true,
+  lastBackup:'',backupAt:0,bkSnooze:'',guideOff:false,tab:'now'
 };
 function allCropList(){ return CROPS.concat(state.customCrops||[]); }
 function rebuildCB(){ CB={}; allCropList().forEach(function(c){ CB[c.id]=c; }); }
@@ -1430,6 +1513,49 @@ document.addEventListener('click',function(e){
 el('scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeSheet(); });
 
+/* ---------- emoji centring ----------
+   An emoji's ink is not centred inside its own line box, and how far off it sits
+   depends on the emoji font, which differs on iPhone, Android, Windows and Mac.
+   So measure it once on this device and correct by that amount, rather than
+   hard coding a nudge that would be wrong somewhere else. */
+function measureEmojiOffset(){
+  try{
+    var probe=document.createElement('span');
+    probe.textContent='🍅';
+    probe.style.cssText='position:absolute;left:-9999px;top:0;font-size:64px;line-height:1';
+    document.body.appendChild(probe);
+    var font=getComputedStyle(probe).font;
+    document.body.removeChild(probe);
+    var S=160, fs=64, lineTop=20;
+    var cv=document.createElement('canvas'); cv.width=S; cv.height=S;
+    var g=cv.getContext('2d',{willReadFrequently:true}); if(!g)return 0;
+    g.font=font||(fs+'px sans-serif');
+    var m0=g.measureText('🍅');
+    var fAsc=m0.fontBoundingBoxAscent, fDesc=m0.fontBoundingBoxDescent;
+    if(!isFinite(fAsc)||!isFinite(fDesc))return 0;
+    var baseline=lineTop+(fs-(fAsc+fDesc))/2+fAsc;   /* where line-height:1 puts the baseline */
+    var boxCy=lineTop+fs/2;
+    var probes=['🍅'], sum=0, got=0;
+    for(var i=0;i<probes.length;i++){
+      g.clearRect(0,0,S,S);
+      g.textAlign='center'; g.textBaseline='alphabetic';
+      g.fillText(probes[i],S/2,baseline);
+      var d=g.getImageData(0,0,S,S).data, sy=0, n=0;
+      for(var y=0;y<S;y++){ for(var x=0;x<S;x++){ var a=d[(y*S+x)*4+3]; if(a>40){ sy+=y*a; n+=a; } } }
+      if(n){ sum+=(boxCy-sy/n)/fs; got++; }
+    }
+    if(!got)return 0;
+    var em=sum/got;
+    if(!isFinite(em)||Math.abs(em)>0.35)return 0;   /* refuse a silly answer */
+    return em;
+  }catch(e){ return 0; }
+}
+function applyEmojiOffset(){
+  var em=measureEmojiOffset();
+  document.documentElement.style.setProperty('--emdy',(em*22).toFixed(2)+'px');
+  return em;
+}
+
 /* ---------- theme ---------- */
 function applyTheme(){
   document.documentElement.setAttribute('data-theme',state.theme);
@@ -1501,6 +1627,7 @@ el('btnFinishSetup').addEventListener('click',function(){
   var lf=el('lastFrost').value, ff=el('firstFrost').value;
   if(!lf||!ff){ el('setupMsg').innerHTML='<div class="banner warn">Please set both dates. If you are not sure, pick the closest region above and I will fill them in.</div>'; return; }
   state.lf=lf; state.ff=ff; state.region=el('regionSel').value; state.setup=true;
+  state.guideOff=false; state.lastBackup=''; state.backupAt=0; state.bkSnooze='';
   if(!state.beds.length) state.beds=[{id:uid(),name:'My first bed',w:4,h:4,cells:{}}];
   save(); go('plan'); toast('Your garden year is ready');
 });
@@ -1979,6 +2106,36 @@ document.addEventListener('click',function(e){
 });
 
 /* ---------- beds ---------- */
+/* Everything harvested from one square, from the gardener's own logs */
+function squareYield(bedId,key,cropId){
+  var lb=0,count=0,times=0;
+  state.harvest.forEach(function(h){
+    if(h.bedId!==bedId||h.cellKey!==key)return;
+    if(cropId&&h.cropId!==cropId)return;
+    times++;
+    var w=weightLb(h.amt,h.unit);
+    if(w) lb+=w; else count+=h.amt;
+  });
+  return {lb:lb,count:count,times:times};
+}
+function yieldText(y){
+  var bits=[];
+  if(y.lb) bits.push(showWeight(y.lb).toFixed(1)+' '+wUnitName());
+  if(y.count) bits.push((+y.count.toFixed(1))+' picked');
+  return bits.join(' and ');
+}
+/* How far along is this square? Worked out from the day it was planted and
+   the crop's own days to first pick, so it is real progress, not a score. */
+function cellGrowth(cell){
+  var c=cell&&CB[cell.cropId]; if(!c)return null;
+  var dtm=c.dtm||0;
+  if(!cell.planted||!dtm) return {prog:null,stage:1,days:null,ready:false,crop:c};
+  var since=dayDiff(today(),parseD(cell.planted));
+  if(since<0) return {prog:0,stage:0,days:dtm,ready:false,crop:c,notyet:true};
+  var prog=Math.max(0,Math.min(1.4,since/dtm));
+  var stage=prog<0.18?0:prog<0.55?1:prog<1?2:3;
+  return {prog:prog,stage:stage,days:Math.max(0,dtm-since),since:since,ready:prog>=1,crop:c};
+}
 function neighbourWarn(bed,r,c,cropId){
   var crop=CB[cropId]; if(!crop)return null;
   var dirs=[[-1,0],[1,0],[0,-1],[0,1]],bad=[];
@@ -2005,20 +2162,27 @@ function renderBeds(){
     return;
   }
   el('bedsWrap').innerHTML=state.beds.map(function(b){
-    var filled=0,sq='';
+    var filled=0,readyCount=0,sq='';
     for(var r=0;r<b.h;r++){
       for(var c=0;c<b.w;c++){
         var k=r+','+c,cell=b.cells[k],inner='',cls='sq';
+        var aria='Empty square, row '+(r+1)+' column '+(c+1);
         if(cell&&CB[cell.cropId]){
           var cr=CB[cell.cropId];filled++;cls+=' filled';
-          var prog=0;
-          if(cell.planted&&cr.dtm){ prog=Math.max(0,Math.min(1,dayDiff(today(),parseD(cell.planted))/cr.dtm)); }
-          inner='<span class="em plantart">'+cr.e+'</span>'+
-            (cell.count>1?'<span class="cnt">'+cell.count+'</span>':'')+
-            (prog>0?'<span class="ring" style="width:'+(prog*100).toFixed(0)+'%"></span>':'');
+          var g=cellGrowth(cell);
+          var glyph=cr.e;
+          if(g&&g.stage===0&&!g.notyet) glyph='🌱';            /* just sown, so show a seedling */
+          cls+=' st'+((g&&g.stage!==null)?g.stage:1);
+          if(g&&g.ready){ cls+=' ready'; readyCount++; }
+          var pct=(g&&g.prog!==null)?Math.min(100,g.prog*100):0;
+          inner='<span class="em">'+glyph+'</span>'+
+            '<span class="foot"><span class="track"><i style="width:'+pct.toFixed(0)+'%"></i></span>'+
+            (cell.count>1?'<span class="cnt">'+cell.count+'</span>':'')+'</span>';
           if(neighbourWarn(b,r,c,cell.cropId)) cls+=' warnmate';
-        }else{ inner='<span class="em" style="opacity:.3">+</span>'; }
-        sq+='<button class="'+cls+'" data-bed="'+b.id+'" data-r="'+r+'" data-c="'+c+'" aria-label="Square row '+(r+1)+' column '+(c+1)+'">'+inner+'</button>';
+          aria=cr.n+(g&&g.ready?', ready to pick':(g&&g.days!==null?', '+g.days+' days to first pick':''))+
+               ', row '+(r+1)+' column '+(c+1);
+        }else{ inner='<span class="em" style="opacity:.3">+</span><span class="foot"></span>'; }
+        sq+='<button class="'+cls+'" data-bed="'+b.id+'" data-r="'+r+'" data-c="'+c+'" aria-label="'+esc(aria)+'">'+inner+'</button>';
       }
     }
     var warnCount=0;  /* count each pair once, not once from each side */
@@ -2032,7 +2196,8 @@ function renderBeds(){
     }
     return '<div class="card"><div class="bedhead">'+
       '<div><h3 style="margin:0">'+esc(b.name)+'</h3><span class="xs muted">'+b.w+' by '+b.h+' squares ✦ '+bedSizeText(b.w,b.h)+' ✦ '+filled+' of '+(b.w*b.h)+' planted</span></div>'+
-      '<div class="row tight">'+(warnCount?'<span class="pill warn">'+warnCount+' poor pairing'+(warnCount>1?'s':'')+'</span>':'')+
+      '<div class="row tight">'+(readyCount?'<span class="pill ok">'+readyCount+' ready to pick</span>':'')+
+      (warnCount?'<span class="pill warn">'+warnCount+' poor pairing'+(warnCount>1?'s':'')+'</span>':'')+
       '<button class="btn sm ghost" data-editbed="'+b.id+'">Edit</button></div></div>'+
       '<div class="bedwrap"><div class="bed" style="grid-template-columns:repeat('+b.w+',minmax(46px,1fr));max-width:min(100%,'+(b.w*94)+'px)">'+sq+'</div></div>'+
       (warnCount?'<p class="xs muted" style="margin:8px 0 0">The orange dot marks squares whose neighbour is a poor match. Tap the square to see which one.</p>':'')+
@@ -2051,6 +2216,7 @@ el('bedsWrap').addEventListener('click',function(e){
 function openPlantSheet(){
   var bed=bedCtx.bed,k=bedCtx.r+','+bedCtx.c,cell=bed.cells[k];
   el('spSub').textContent=bed.name+' ✦ row '+(bedCtx.r+1)+', column '+(bedCtx.c+1);
+  el('spTitle').textContent=(cell&&CB[cell.cropId])?'This square':'Plant this square';
   var inPlan=state.plan.map(function(p){return CB[p.cropId];}).filter(Boolean);
   var seen={},uniq=[];
   inPlan.forEach(function(c){ if(!seen[c.id]){seen[c.id]=1;uniq.push(c);} });
@@ -2058,14 +2224,45 @@ function openPlantSheet(){
   var h='';
   if(cell&&CB[cell.cropId]){
     var cr=CB[cell.cropId],nb=neighbourWarn(bed,bedCtx.r,bedCtx.c,cr.id),rot=rotationWarn(cell,cr.id);
-    h+='<div class="card flat" style="margin-bottom:12px"><div class="spread"><div><b>'+cr.e+' '+esc(cr.n)+'</b>'+
-      '<div class="xs muted">'+cell.count+' plant'+(cell.count>1?'s':'')+' here'+(cell.planted?' ✦ planted '+fmt(parseD(cell.planted)):'')+'</div></div>'+
+    var g=cellGrowth(cell);
+    var statusLine;
+    if(!cell.planted) statusLine='No planting date set yet.';
+    else if(g&&g.notyet) statusLine='Going in on '+fmtFull(parseD(cell.planted))+'.';
+    else if(g&&g.ready) statusLine='Ready to pick. It has been '+g.since+' days since you planted it.';
+    else if(g&&g.days!==null) statusLine='Day '+g.since+' of '+(cr.dtm||0)+'. About '+g.days+' days to the first pick.';
+    else statusLine='Planted '+fmt(parseD(cell.planted))+'.';
+    h+='<div class="card flat" style="margin-bottom:12px">'+
+      '<div class="spread" style="align-items:flex-start"><div style="min-width:0">'+
+      '<b style="font-size:1.02rem">'+cr.e+' '+esc(cr.n)+'</b>'+
+      '<div class="xs muted">'+esc(HTLABEL[cr.ht]||'')+'</div></div>'+
+      (g&&g.ready?'<span class="pill ok">ready</span>':'')+'</div>'+
+      (g&&g.prog!==null?'<div style="height:8px;border-radius:5px;background:var(--panel2);overflow:hidden;margin:10px 0 6px">'+
+        '<div style="height:100%;width:'+Math.min(100,g.prog*100).toFixed(0)+'%;background:'+(g.ready?'var(--warn)':'var(--leaf)')+'"></div></div>':'')+
+      '<p class="small" style="margin:0 0 10px">'+esc(statusLine)+'</p>'+
+      '<div class="field" style="margin:0 0 10px"><label class="fl" for="spCount">Plants in this square now</label>'+
+      '<div class="row tight" style="flex-wrap:nowrap">'+
+        '<button type="button" class="iconbtn" data-cnt="-1" aria-label="One fewer plant">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button>'+
+        '<input type="number" id="spCount" value="'+cell.count+'" min="1" max="99" step="1" inputmode="numeric" style="text-align:center;max-width:90px">'+
+        '<button type="button" class="iconbtn" data-cnt="1" aria-label="One more plant">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>'+
+      '</div>'+
+      '<div class="xs muted" style="margin-top:4px">Spacing says '+cr.per+' fit in a '+sqLabel()+'. This is what is really there, so change it when you pull some or squeeze an extra in.</div></div>'+
+      '<div class="field" style="margin:0 0 10px"><label class="fl" for="spPlanted">Planted on</label>'+
+      '<input type="date" id="spPlanted" value="'+(cell.planted||'')+'">'+
+      '<div class="xs muted" style="margin-top:4px">Forgot to log it on the day? Put the real date in and everything moves with it.</div></div>'+
+      (function(){
+        var y=squareYield(bed.id,k,cr.id);
+        return y.times?'<p class="small" style="margin:0 0 10px"><b>This square has given you '+esc(yieldText(y))+'</b> over '+y.times+' pick'+(y.times>1?'s':'')+'.</p>':'';
+      })()+
+      '<div class="row tight">'+
+      '<button class="btn sm" data-harvestsq="1">Log a harvest from here</button>'+
       '<button class="btn sm sec" data-clear="1">Clear square</button></div>';
     if(nb) h+='<div class="banner warn small" style="margin:10px 0 0">Next to '+esc(nb.join(' and '))+'. These two compete or attract the same pests, so move one if you can.</div>';
     if(rot) h+='<div class="banner warn small" style="margin:10px 0 0">The '+FAMILIES[cr.fam].n.toLowerCase()+' grew here in '+rot.join(' and ')+'. Giving it a two year gap keeps soil pests and diseases down.</div>';
     h+='</div>';
   }
-  h+='<p class="small muted">'+(uniq.length?'From your plan':'Popular crops')+'. Tap one to plant this square.</p><div class="croplist">';
+  h+='<p class="small muted">'+(cell&&CB[cell.cropId]?'Or change what is planted here.':(uniq.length?'From your plan':'Popular crops')+'. Tap one to plant this square.')+'</p><div class="croplist">';
   h+=opts.map(function(c){
     var nb=neighbourWarn(bed,bedCtx.r,bedCtx.c,c.id);
     return '<button class="crop" data-plant="'+c.id+'"><span class="ic">'+c.e+'</span><span>'+
@@ -2076,7 +2273,39 @@ function openPlantSheet(){
   el('spBody').innerHTML=h;
   sheet('sheetPlant');
 }
+function setSquareCount(n){
+  var bed=bedCtx.bed,k=bedCtx.r+','+bedCtx.c,cell=bed.cells[k];
+  if(!cell||!CB[cell.cropId])return;
+  cell.count=Math.max(1,Math.min(99,n||1));
+  save(); renderBeds();
+  var inp=el('spCount'); if(inp) inp.value=cell.count;
+  var hint=el('spYield'); if(hint) hint.textContent='';
+}
+el('spBody').addEventListener('change',function(e){
+  var bed=bedCtx.bed,k=bedCtx.r+','+bedCtx.c,cell=bed.cells[k];
+  if(!cell||!CB[cell.cropId])return;
+  var d=e.target.closest('#spPlanted');
+  if(d){
+    cell.planted=d.value||'';
+    save(); renderBeds(); openPlantSheet();
+    toast(d.value?'Planting date set to '+fmt(parseD(d.value)):'Planting date cleared');
+    return;
+  }
+  var c=e.target.closest('#spCount');
+  if(c){ setSquareCount(parseInt(c.value,10)); toast(cell.count+' plant'+(cell.count>1?'s':'')+' in that square'); }
+});
 el('spBody').addEventListener('click',function(e){
+  var step=e.target.closest('[data-cnt]');
+  if(step){
+    var cur=parseInt(el('spCount').value,10)||1;
+    setSquareCount(cur+(+step.getAttribute('data-cnt')));
+    return;
+  }
+  if(e.target.closest('[data-harvestsq]')){
+    var bed0=bedCtx.bed,k0=bedCtx.r+','+bedCtx.c,cell0=bed0.cells[k0];
+    if(cell0&&CB[cell0.cropId]){ closeSheet(); openHarvest(cell0.cropId,{bedId:bed0.id,key:k0}); }
+    return;
+  }
   if(e.target.closest('[data-clear]')){
     var bed=bedCtx.bed,k=bedCtx.r+','+bedCtx.c,cell=bed.cells[k];
     if(cell&&CB[cell.cropId]){
@@ -2134,12 +2363,41 @@ function fillCropSelect(sel,onlyPlan){
   sel.innerHTML=u.map(function(c){return '<option value="'+c.id+'">'+c.e+' '+esc(c.n)+'</option>';}).join('');
 }
 function fillUnits(sel){ sel.innerHTML=UNITS.map(function(u){return '<option value="'+u.id+'">'+u.n+'</option>';}).join(''); }
-function openHarvest(cropId){
+var harvestCtx=null;
+function openHarvest(cropId,ctx){
+  harvestCtx=ctx||null;
   fillCropSelect(el('hCrop'),true); fillUnits(el('hUnit'));
-  if(cropId) el('hCrop').value=cropId;
+  if(cropId){
+    if(!el('hCrop').querySelector('option[value="'+cropId+'"]')&&CB[cropId]){
+      var o=document.createElement('option'); o.value=cropId; o.textContent=CB[cropId].e+' '+CB[cropId].n;
+      el('hCrop').insertBefore(o,el('hCrop').firstChild);
+    }
+    el('hCrop').value=cropId;
+  }
   el('hUnit').value=state.units==='met'?'kg':'lb';
   el('hDate').value=iso(today()); el('hAmt').value=''; el('hNote').value='';
-  syncPrice(); sheet('sheetHarvest');
+  syncPulled(); syncPrice(); sheet('sheetHarvest');
+}
+function syncPulled(){
+  var lbl=document.querySelector('label[for="hPulled"]');
+  if(lbl) lbl.textContent='How many plants did you take out?';
+  var wrap=el('hPulledWrap'); if(!wrap)return;
+  var c=CB[el('hCrop').value];
+  var cell=null;
+  if(harvestCtx){
+    var bed=state.beds.filter(function(b){return b.id===harvestCtx.bedId;})[0];
+    if(bed) cell=bed.cells[harvestCtx.key];
+  }
+  if(!harvestCtx||!cell||!c||c.ht!=='once'||cell.cropId!==c.id){
+    wrap.style.display='none'; return;
+  }
+  wrap.style.display='block';
+  el('hPulled').max=cell.count;
+  el('hPulled').value=0;            /* nothing is removed unless the gardener says so */
+  var nm=c.n.toLowerCase();
+  el('hPulledHint').textContent=(cell.count===1)
+    ? '1 '+nm+' plant in that square. Put 1 if you took it out, and leave it at 0 if it is still there.'
+    : cell.count+' '+nm+' plants in that square. If you took 2 of them out, put 2, and leave it at 0 if they are all still there.';
 }
 function syncPrice(){
   var c=CB[el('hCrop').value],u=el('hUnit').value,box=el('hPriceWrap');
@@ -2160,11 +2418,34 @@ el('hSave').addEventListener('click',function(){
   var amt=parseFloat(el('hAmt').value);
   if(!amt||amt<=0){ toast('How much did you pick?'); el('hAmt').focus(); return; }
   var price=el('hPrice')?parseFloat(el('hPrice').value):0;
-  state.harvest.push({id:uid(),cropId:el('hCrop').value,amt:amt,unit:el('hUnit').value,
+  var rec={id:uid(),cropId:el('hCrop').value,amt:amt,unit:el('hUnit').value,
     date:el('hDate').value||iso(today()),note:el('hNote').value.trim(),
     price:(isFinite(price)&&price>0)?price:0,
-    pu:state.units==='met'?'kg':'lb'});
-  save(); closeSheet(); render(); toast('Logged. That is food you grew.'); burst();
+    pu:state.units==='met'?'kg':'lb'};
+  var msg='Logged. That is food you grew.';
+  if(harvestCtx){
+    rec.bedId=harvestCtx.bedId; rec.cellKey=harvestCtx.key;
+    var bed=state.beds.filter(function(b){return b.id===harvestCtx.bedId;})[0];
+    var cell=bed?bed.cells[harvestCtx.key]:null;
+    var pulledEl=el('hPulled');
+    var wrapVisible=el('hPulledWrap')&&el('hPulledWrap').style.display!=='none';
+    if(cell&&CB[cell.cropId]&&wrapVisible&&pulledEl){
+      var pulled=Math.max(0,Math.min(cell.count,parseInt(pulledEl.value,10)||0));
+      if(pulled>0){
+        cell.count-=pulled;
+        if(cell.count<=0){
+          cell.hist=(cell.hist||[]).concat([{year:(cell.planted?parseD(cell.planted).getFullYear():today().getFullYear()),fam:CB[cell.cropId].fam}]);
+          bed.cells[harvestCtx.key]={hist:cell.hist};
+          msg='Logged, and that square is empty now. Check what can still go in.';
+        }else{
+          msg='Logged. '+cell.count+' '+CB[rec.cropId].n.toLowerCase()+' left in that square.';
+        }
+      }
+    }
+  }
+  state.harvest.push(rec);
+  harvestCtx=null;
+  save(); closeSheet(); render(); toast(msg); burst();
 });
 function renderHarvest(){
   var totLb=0,val=0,crops={},counted={};
@@ -2183,7 +2464,9 @@ function renderHarvest(){
   el('hStatWeightL').textContent=wUnitName()+' picked';
   el('hStatValue').textContent=val?(val<1000?val.toFixed(0):Math.round(val)):'0';
   el('hStatCrops').textContent=Object.keys(crops).length;
-  el('valueNote').textContent=val?'Value uses the price you entered with each harvest, nothing hidden.':'Enter a shop price when you log a harvest and the value adds up here.';
+  el('valueNote').textContent=val
+    ? 'Harvest value is added up from the prices you typed in yourself. No currency is set, so it is in whatever you pay in your own shops.'
+    : 'Harvest value stays at 0 until you enter a shop price when you log a harvest.';
   var list=state.harvest.slice().sort(function(a,b){return parseD(b.date)-parseD(a.date);});
   el('harvestList').innerHTML=list.length?list.map(function(h){
     var c=CB[h.cropId],u=UNITS.filter(function(x){return x.id===h.unit;})[0];
@@ -2195,6 +2478,30 @@ function renderHarvest(){
   }).join(''):'<div class="empty"><span class="big">🧺</span><b>Nothing logged yet</b><p class="small">Log the first handful of radishes. By autumn this page shows what the garden actually gave you.</p></div>';
   var rank=Object.keys(crops).map(function(k){return {c:CB[k],v:crops[k]};}).filter(function(x){return x.c;}).sort(function(a,b){return b.v-a.v;}).slice(0,6);
   var max=rank.length?rank[0].v:1;
+  /* per square totals, only from harvests logged on a bed square */
+  var bySq={},anySq=false;
+  state.harvest.forEach(function(h){
+    if(!h.bedId||!h.cellKey)return;
+    var key=h.bedId+'|'+h.cellKey+'|'+h.cropId;
+    if(!bySq[key]) bySq[key]={bedId:h.bedId,cellKey:h.cellKey,cropId:h.cropId,lb:0,count:0,times:0};
+    var w=weightLb(h.amt,h.unit);
+    if(w) bySq[key].lb+=w; else bySq[key].count+=h.amt;
+    bySq[key].times++; anySq=true;
+  });
+  el('bedYieldCard').style.display=anySq?'block':'none';
+  if(anySq){
+    var rows=Object.keys(bySq).map(function(k){return bySq[k];})
+      .sort(function(a,b){ return (b.lb||b.count)-(a.lb||a.count); });
+    el('bedYield').innerHTML='<table class="simple"><tr><th>Square</th><th>Crop</th><th>Gave you</th></tr>'+
+      rows.map(function(r){
+        var bed=state.beds.filter(function(b){return b.id===r.bedId;})[0];
+        var p=r.cellKey.split(',');
+        var c=CB[r.cropId];
+        return '<tr><td>'+esc(bed?bed.name:'A bed')+'<br><span class="xs muted">row '+(+p[0]+1)+', col '+(+p[1]+1)+'</span></td>'+
+          '<td>'+(c?c.e+' '+esc(c.n):'')+'</td>'+
+          '<td>'+esc(yieldText(r))+'<br><span class="xs muted">'+r.times+' pick'+(r.times>1?'s':'')+'</span></td></tr>';
+      }).join('')+'</table>';
+  }
   var cnt=Object.keys(counted).map(function(k){return CB[k]?CB[k].e+' '+CB[k].n+' ('+(+counted[k].toFixed(1))+')':'';}).filter(Boolean);
   el('harvestRank').innerHTML=(rank.length?rank.map(function(r){
     return '<div style="margin:0 0 8px"><div class="spread xs"><span>'+r.c.e+' '+esc(r.c.n)+'</span><span class="muted">'+showWeight(r.v).toFixed(1)+' '+wUnitName()+'</span></div>'+
@@ -2259,7 +2566,7 @@ document.addEventListener('change',function(e){
   else delete state.done[id];
   save(); renderNow();
 });
-el('hCrop').addEventListener('change',syncPrice);
+el('hCrop').addEventListener('change',function(){ syncPulled(); syncPrice(); });
 el('hUnit').addEventListener('change',syncPrice);
 
 /* ---------- confetti (single canvas, wall clock) ---------- */
@@ -2410,8 +2717,13 @@ function dl(blob,name){
   setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },400);
 }
 function doExport(){
+  state.lastBackup=iso(today());
+  state.backupAt=itemCount();
+  state.bkSnooze='';
+  save();
   dl(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'seed-to-supper-backup-'+iso(today())+'.json');
-  toast('Backup saved to your downloads');
+  render();
+  toast('Backup saved to your downloads. Keep it somewhere you will find it.');
 }
 function doImport(){ el('fileIn').click(); }
 el('btnExport').addEventListener('click',doExport);
@@ -2430,6 +2742,10 @@ el('fileIn').addEventListener('change',function(e){
     }catch(err){ toast('That file did not look like a Seed to Supper backup'); }
   };
   r.readAsText(f); e.target.value='';
+});
+el('btnHelp').addEventListener('click',function(){ sheet('sheetHelp'); });
+el('guideBack').addEventListener('click',function(){
+  state.guideOff=false; save(); closeSheet(); go('now'); toast('The first steps are back');
 });
 el('btnReset').addEventListener('click',function(){
   if(!confirm('This clears your plan, beds, harvests and seeds on this device. Save a backup first if you want to keep them. Continue?'))return;
@@ -2458,23 +2774,104 @@ function globalWarn(){
 function renderStoreWarn(){
   var box=el('storeWarn'); if(!box)return;
   if(!canStore){ box.innerHTML=''; return; }
-  var n=state.harvest.length+state.plan.length+state.seeds.length;
-  if(n>=12&&!state.bkWarn){
-    box.innerHTML='<div class="banner info"><div class="spread"><span class="small"><b>Worth a backup.</b> Your garden lives in this browser only.</span>'+
-      '<span class="row tight"><button class="btn sm sec" id="warnBk">Save a copy</button>'+
-      '<button class="btn sm ghost" id="warnNo">Later</button></span></div></div>';
-    var w=el('warnBk'); if(w) w.addEventListener('click',function(){ doExport(); state.bkWarn=1; save(); renderStoreWarn(); });
-    var wn=el('warnNo'); if(wn) wn.addEventListener('click',function(){ state.bkWarn=1; save(); renderStoreWarn(); toast('You can save a backup any time from the Print tab'); });
+  if(backupNagDue()){
+    var st=backupStatus();
+    var line=st.never
+      ? 'Your garden is saved in this browser only, and you have never saved a backup.'
+      : st.text+' A cleared browser or a new phone would lose the rest.';
+    box.innerHTML='<div class="banner warn"><div class="spread"><span class="small"><b>Save a backup.</b> '+esc(line)+'</span>'+
+      '<span class="row tight"><button class="btn sm" id="warnBk">Save it now</button>'+
+      '<button class="btn sm ghost" id="warnNo">Remind me later</button></span></div></div>';
+    var w=el('warnBk'); if(w) w.addEventListener('click',function(){ doExport(); });
+    var wn=el('warnNo'); if(wn) wn.addEventListener('click',function(){
+      state.bkSnooze=iso(addD(today(),7)); save(); renderStoreWarn();
+      toast('I will remind you again in a week');
+    });
     return;
   }
   box.innerHTML='';
 }
 
+/* ---------- how safe is their data right now ---------- */
+function itemCount(){
+  var n=state.plan.length+state.harvest.length+state.seeds.length+state.customCrops.length;
+  state.beds.forEach(function(b){ n+=Object.keys(b.cells).filter(function(k){return b.cells[k].cropId;}).length; });
+  return n;
+}
+function backupStatus(){
+  var items=itemCount();
+  if(!state.lastBackup) return {level:items>=6?'warn':'none',never:true,items:items,since:items,
+    text:items?'You have never saved a backup.':'Nothing to back up yet.'};
+  var days=dayDiff(today(),parseD(state.lastBackup));
+  var since=Math.max(0,items-(state.backupAt||0));
+  var level=(days>=30||since>=20)?'warn':'ok';
+  var t='Last backup '+(days===0?'today':days===1?'yesterday':days+' days ago')+'.';
+  if(since>0) t+=' '+since+' new thing'+(since>1?'s':'')+' since then.';
+  return {level:level,never:false,days:days,items:items,since:since,text:t};
+}
+function renderBackupStatus(){
+  var st=backupStatus();
+  var cls=st.level==='warn'?'warn':(st.level==='ok'?'ok':'');
+  var html=st.level==='none'?'':'<p class="small" style="margin:0 0 8px"><span class="pill '+cls+'">'+esc(st.text)+'</span></p>';
+  ['backupStatus','backupStatus2'].forEach(function(id){ var e=el(id); if(e) e.innerHTML=html; });
+}
+function backupNagDue(){
+  if(!canStore)return false;
+  var st=backupStatus();
+  if(st.level!=='warn')return false;
+  if(state.bkSnooze&&dayDiff(parseD(state.bkSnooze),today())>0)return false;
+  return true;
+}
+
+/* ---------- the first three steps ---------- */
+function guideSteps(){
+  var planted=0;
+  state.beds.forEach(function(b){ planted+=Object.keys(b.cells).filter(function(k){return b.cells[k].cropId;}).length; });
+  return [
+    {k:'crops',t:'Add the crops you want to grow',d:'Pick a ready made plan, or choose your own. Every date follows from this.',
+     done:state.plan.length>0,btn:'Choose crops',act:'starter'},
+    {k:'bed',t:'Plant a square in your bed',d:'Tap any square. It tells you how many plants fit and starts counting the days.',
+     done:planted>0,btn:'Open my beds',act:'beds'},
+    {k:'backup',t:'Save a backup file',d:'Your garden is saved in this browser only. The backup file is your safety net.',
+     done:!!state.lastBackup,btn:'Save a backup',act:'backup'}
+  ];
+}
+function renderGuide(){
+  var steps=guideSteps(), left=steps.filter(function(x){return !x.done;}).length;
+  var html='';
+  if(!state.guideOff&&left){
+    html='<div class="card"><div class="spread" style="margin-bottom:8px">'+
+      '<h3 style="margin:0">Your first three steps</h3>'+
+      '<span class="tag">'+(3-left)+' of 3 done</span></div>'+
+      steps.map(function(st,i){
+        return '<div class="task'+(st.done?' done':'')+'" style="flex-direction:column;align-items:stretch;gap:9px">'+
+          '<span class="cbwrap" style="cursor:default">'+
+          '<span style="width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;line-height:1;'+
+            (st.done?'background:var(--leaf);color:#fff':'background:var(--panel);border:2px solid var(--line);color:var(--ink2)')+
+            ';font-weight:800;font-size:.8rem">'+(st.done?'✓':(i+1))+'</span>'+
+          '<span><span class="tt">'+esc(st.t)+'</span><span class="meta">'+esc(st.d)+'</span></span></span>'+
+          (st.done?'':'<button class="btn sm sec" data-guide="'+st.act+'" style="align-self:flex-start">'+esc(st.btn)+'</button>')+
+          '</div>';
+      }).join('')+
+      '<button class="btn sm ghost" data-guide="hide" style="margin-top:4px">Hide these</button></div>';
+  }
+  ['guideNow','guidePlan'].forEach(function(id){ var e=el(id); if(e) e.innerHTML=html; });
+}
+document.addEventListener('click',function(e){
+  var g=e.target.closest('[data-guide]'); if(!g)return;
+  var a=g.getAttribute('data-guide');
+  if(a==='hide'){ state.guideOff=true; save(); renderGuide(); toast('You can bring these back in Settings'); return; }
+  if(a==='starter'){ openStarters(); return; }
+  if(a==='beds'){ go('beds'); return; }
+  if(a==='backup'){ doExport(); return; }
+});
+
 /* ---------- render all ---------- */
 function render(){
   if(!state.setup){ el('v-setup').classList.add('on'); return; }
   el('hdrsub').textContent=seasonPhase();
-  renderStoreWarn(); renderNow(); renderPlan(); renderBeds(); renderHarvest(); renderSeeds();
+  renderGuide(); renderStoreWarn(); renderBackupStatus();
+  renderNow(); renderPlan(); renderBeds(); renderHarvest(); renderSeeds();
 }
 
 /* ---------- settings open ---------- */
@@ -2486,6 +2883,7 @@ el('btnSettings').addEventListener('click',function(){
   });
   el('installHint').textContent=installHint();
   el('careOn').checked=state.careOn!==false;
+  el('guideBack').style.display=state.guideOff?'block':'none';
   showFrostNote();
   sheet('sheetSettings');
 });
@@ -2559,6 +2957,7 @@ function seedDemo(){
   if(!had&&SEED){ seedDemo(); had=true; }
   rebuildCB();
   applyTheme();
+  applyEmojiOffset();
   globalWarn();
   if(!had){
     el('regionSel').value='us6'; applyRegion('us6',el('lastFrost'),el('firstFrost'));
